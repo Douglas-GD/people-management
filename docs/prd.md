@@ -82,7 +82,7 @@ O departamento de Gente & Gestão necessita de um sistema centralizado para gere
 |---|---|
 | RN-001 | Todo colaborador deve estar associado a um departamento existente. |
 | RN-002 | Todo colaborador deve estar associado a um cargo existente. |
-| RN-003 | O e-mail do colaborador deve ser válido e único, inclusive entre colaboradores inativos. |
+| RN-003 | O e-mail do colaborador deve ser válido, normalizado para letras minúsculas, sem espaços nas extremidades e único, independentemente de maiúsculas e minúsculas, inclusive entre colaboradores inativos. |
 | RN-004 | Um colaborador deve ser cadastrado inicialmente como ativo. |
 | RN-005 | A exclusão de um colaborador deve ocorrer por inativação lógica. |
 | RN-006 | A inativação repetida de um colaborador não deve gerar novos eventos de alteração de status. |
