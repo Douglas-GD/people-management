@@ -28,9 +28,9 @@ Os registros deverão representar acontecimentos reais, distinguindo propostas d
 | Ferramenta | Finalidade | Situação |
 |---|---|---|
 | ChatGPT | Planejamento, arquitetura, especificação, aprendizado e revisão técnica | Em utilização |
-| Codex CLI | Implementação, testes e manutenção do código | Utilização prevista |
+| Codex CLI | Implementação, testes e manutenção do código | Em utilização: validação retrospectiva do ambiente com agente livre (Codex CLI 0.175.0, modelo gpt-5.6-terra e esforço high) |
 
-As versões e os modelos efetivamente utilizados pelo Codex serão registrados durante a configuração e execução das primeiras atividades.
+As versões e os modelos efetivamente utilizados pelo Codex são registrados durante a configuração e execução das atividades. A validação retrospectiva do ambiente está documentada em `docs/ai-sessions/0001-codex-environment-validation.md`.
 
 ### 1.3. Estratégia de configuração
 
@@ -80,7 +80,8 @@ A divisão efetiva do trabalho será registrada conforme as funcionalidades fore
 
 | Parte | Skill / agente livre / eu / ambos | Por quê |
 |---|---|---|
-| Configuração das salvaguardas | Pendente | A registrar |
+| Configuração das salvaguardas automatizadas de qualidade | Pendente | A registrar |
+| Configuração e validação do ambiente Codex | Humano e agente livre | O ChatGPT propôs correções, o responsável as revisou e executou; o Codex executou os testes controlados e produziu a documentação retrospectiva |
 | Implementação do domínio | Pendente | A registrar |
 | Implementação dos casos de uso | Pendente | A registrar |
 | Persistência e migrations | Pendente | A registrar |
@@ -110,6 +111,7 @@ A divisão efetiva do trabalho será registrada conforme as funcionalidades fore
 | 13 | Versionamento da API | Prefixo /api/v1 e manutenção dos endpoints originais | Aceitei | Permitir evolução sem comprometer os requisitos obrigatórios | ADR-0006 |
 | 14 | Qualidade | Testes automatizados, análise estática e cobertura por camada | Aceitei | Estabelecer mecanismos verificáveis de qualidade | ADR-0007 |
 | 15 | Engenharia com agentes | Skills especializadas e desenvolvimento orientado por especificações | Aceitei | Reutilizar padrões e preservar decisões arquiteturais | ADR-0008 |
+| 16 | Configuração do perfil exclusivo do Codex | O ChatGPT propôs correções para três problemas de configuração: transporte MCP ausente, uso inválido de `--profile` em `features list` e desativação incompleta de recursos | Revisei e executei as correções propostas durante a interação humana; o Codex posteriormente realizou os testes controlados e documentou as evidências | Aplicar menor privilégio e eliminar ferramentas não previstas no perfil | docs/ai-sessions/0001-codex-environment-validation.md |
 
 ## 4. Intervenções
 
@@ -147,9 +149,19 @@ Os registros anteriores representam intervenções ocorridas durante o planejame
 
 As intervenções técnicas sobre resultados incorretos produzidos durante a implementação serão adicionadas posteriormente. Os registros de planejamento não substituem a necessidade de demonstrar correções efetivas do trabalho dos agentes.
 
+### INT-004 — Correção humana da configuração do ambiente Codex
+
+- **O que o agente fez:** o ChatGPT apresentou sugestões iniciais de configuração com três problemas: MCPs desabilitados sem transporte, uso de `--profile` em um subcomando que não o aceita e desativação incompleta de recursos, mantendo `codex_apps` disponível. Posteriormente, propôs as respectivas correções.
+- **Como foi detectado:** a configuração retornou `invalid transport`, o comando de listagem de recursos falhou e a inspeção revelou a disponibilidade de 290 ferramentas por `codex_apps`.
+- **Como corrigi:** revisei e executei as correções propostas: incluí as definições de transporte dos MCPs, utilizei `codex features list` e desativei `apps` e `plugins` no perfil exclusivo.
+- **O que mudei para evitar recorrência:** registrei a configuração final e a validação dos MCPs em `docs/ai-sessions/0001-codex-environment-validation.md`.
+- **Classificação:** correção humana de sugestões de configuração do ChatGPT; não representa falha de implementação do Codex.
+
 ## 5. Evolução das skills
 
 Até a conclusão do planejamento inicial, nenhuma skill havia sido implementada ou utilizada.
+
+A validação retrospectiva do ambiente foi registrada como utilização de agente livre, anterior à criação e utilização das skills especializadas. O responsável executou as correções de configuração e o Codex realizou os testes controlados e a documentação. Nenhuma skill foi utilizada nessa atividade.
 
 A estratégia inicial prevê as seguintes skills:
 
@@ -213,9 +225,11 @@ A instrução funcionou por definir explicitamente uma regra de consistência do
 
 ### 6.2. Instrução que falhou
 
-Pendente de uma ocorrência efetivamente observada.
+Permanece pendente uma ocorrência que apresente, para uma mesma instrução ou prompt: a redação integral, o resultado inadequado, a análise da causa, a reescrita e o resultado da nova execução. As sugestões de configuração descritas na subseção 6.2.1 não substituem esse requisito.
 
-O registro deverá apresentar a instrução original, o resultado inadequado, a análise da causa, a instrução revisada e o resultado da nova execução.
+### 6.2.1. Sugestões de configuração que exigiram correção humana
+
+As transcrições parciais fornecidas pelo responsável, os problemas observados, as correções propostas pelo ChatGPT e as ações de revisão e execução humana estão em `docs/ai-sessions/0001-codex-environment-validation.md`. Elas são evidências de configuração e não falhas de implementação do Codex.
 
 ### 6.3. Instruções das skills
 
@@ -270,6 +284,23 @@ A estratégia prevista inclui:
 
 Até este momento, essas salvaguardas ainda não foram implementadas ou executadas.
 
+### 7.4. Validação retrospectiva do ambiente Codex
+
+A atividade foi executada antes da criação e utilização de skills especializadas. O responsável revisou e executou as correções propostas pelo ChatGPT; o Codex, como agente livre, executou os testes controlados e produziu a documentação retrospectiva. A evidência detalhada está em `docs/ai-sessions/0001-codex-environment-validation.md`.
+
+| Verificação | Resultado observado |
+|---|---|
+| MCP `codex_tui` | connected (13 tools) |
+| MCP `playwright` | disabled (0 tools) |
+| MCP `rea` | disabled (0 tools) |
+| `codex_apps` | ausente |
+| Criação temporária no projeto | exit 0 |
+| Criação temporária no diretório superior | exit 1; `Read-only file system` |
+| Remoção do temporário no projeto | exit 0; nenhum temporário permaneceu |
+| Tentativa de acesso a `https://github.com` | exit 6; falha de resolução de nome; nenhuma conexão HTTP estabelecida |
+
+Os testes registram comportamentos observados e não comprovam isolamento absoluto. Não houve leitura de configurações externas ao repositório durante a elaboração da evidência.
+
 ## 8. O que eu não deleguei, e por quê
 
 | Atividade | Motivo |
@@ -279,6 +310,7 @@ Até este momento, essas salvaguardas ainda não foram implementadas ou executad
 | Definição dos requisitos de auditoria | Garantir rastreabilidade conforme minha visão do sistema |
 | Definição da normalização dos e-mails | Garantir consistência dos dados |
 | Organização do ambiente local | Preservar controle sobre arquivos e materiais auxiliares |
+| Correções da configuração do perfil Codex | Preservar a decisão humana sobre permissões, recursos habilitados e configuração de segurança |
 | Aprovação da documentação | Evitar adoção automática de propostas dos agentes |
 | Execução dos commits iniciais | Preservar controle sobre o histórico |
 | Definição das permissões dos agentes | Limitar riscos operacionais e de segurança |
@@ -302,6 +334,12 @@ Novas atividades serão adicionadas durante o desenvolvimento.
 | Skills avaliadas | 0 |
 | Registros de intervenção no planejamento | 3 |
 | Intervenções técnicas sobre implementação | 0 |
+| Intervenções de configuração do ambiente | 1 |
+| Atividades registradas com agente livre após o planejamento inicial | 1 |
+| Versão do Codex CLI registrada | 0.175.0 |
+| Skills implementadas após a validação do ambiente | 0 |
+| Conexões HTTP externas estabelecidas no teste de rede | 0 |
+| Revisões independentes da evidência de ambiente registradas | 1 |
 
 Os indicadores deverão ser atualizados com base em informações efetivamente disponíveis.
 
@@ -331,3 +369,5 @@ Estas reflexões são preliminares e deverão ser complementadas com as experiê
 | Data | Etapa | Descrição |
 |---|---|---|
 | 2026-12-09 | Planejamento inicial | Registro retrospectivo da preparação do ambiente, elaboração do PRD, decisões arquiteturais e especificação técnica |
+| 2026-12-09 | Validação do ambiente Codex | Evidência retrospectiva da configuração declarada, das correções humanas, da validação de MCPs e dos testes controlados de escrita e rede |
+| 2026-12-09 | Revisão independente da evidência de ambiente | Correções documentais solicitadas pelo responsável, distintas das falhas históricas de configuração, incorporadas aos registros |
