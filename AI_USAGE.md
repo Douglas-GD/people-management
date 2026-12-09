@@ -82,6 +82,7 @@ A divisão efetiva do trabalho será registrada conforme as funcionalidades fore
 |---|---|---|
 | Configuração das salvaguardas automatizadas de qualidade | Pendente | A registrar |
 | Configuração e validação do ambiente Codex | Humano e agente livre | O ChatGPT propôs correções, o responsável as revisou e executou; o Codex executou os testes controlados e produziu a documentação retrospectiva |
+| Criação da skill domain-modeling 1.0.0 | Agente com skill nativa `skill-creator`, sob supervisão humana | Documentar instruções reutilizáveis, limites, avaliação reproduzível e evolução sem implementar funcionalidade de aplicação |
 | Implementação do domínio | Pendente | A registrar |
 | Implementação dos casos de uso | Pendente | A registrar |
 | Persistência e migrations | Pendente | A registrar |
@@ -157,6 +158,14 @@ As intervenções técnicas sobre resultados incorretos produzidos durante a imp
 - **O que mudei para evitar recorrência:** registrei a configuração final e a validação dos MCPs em `docs/ai-sessions/0001-codex-environment-validation.md`.
 - **Classificação:** correção humana de sugestões de configuração do ChatGPT; não representa falha de implementação do Codex.
 
+### INT-005 — Disponibilização do diretório da skill domain-modeling
+
+- **O que o agente fez:** tentou criar o diretório `.agents/skills/domain-modeling/` para implementar a skill aprovada.
+- **Como foi detectado:** a operação falhou com `Read-only file system` porque `.agents/` não permitia escrita no sandbox.
+- **Como corrigi:** criei manualmente, fora do sandbox, o diretório `.agents/skills/domain-modeling/` e autorizei a retomada da atividade.
+- **O que mudei para evitar recorrência:** confirmei a disponibilidade de escrita do diretório antes da criação dos artefatos.
+- **Classificação:** limitação de permissões do ambiente e intervenção humana de preparação; não representa falha da skill ou da aplicação.
+
 ## 5. Evolução das skills
 
 Até a conclusão do planejamento inicial, nenhuma skill havia sido implementada ou utilizada.
@@ -167,7 +176,7 @@ A estratégia inicial prevê as seguintes skills:
 
 | Skill | Versão inicial | Versão atual | Situação |
 |---|---|---|---|
-| domain-modeling | — | — | Planejada |
+| domain-modeling | 1.0.0 | 1.0.0 | Criada; não utilizada e não avaliada |
 | application-use-case | — | — | Planejada |
 | persistence-and-migrations | — | — | Planejada |
 | rest-api | — | — | Planejada |
@@ -178,13 +187,20 @@ A estratégia inicial prevê as seguintes skills:
 
 Para cada evolução serão registrados:
 
+- Versão avaliada.
+- Ferramenta e modelo utilizados.
 - Comportamento observado.
 - Limitação identificada.
 - Causa provável.
+- Intervenções humanas.
 - Alteração realizada.
 - Justificativa.
-- Resultado da nova avaliação.
-- Referência ao commit correspondente.
+- Resultados antes e depois da alteração.
+- Referência ao commit correspondente, quando existir.
+
+A criação da versão 1.0.0 foi realizada por agente com a skill nativa `skill-creator`, sob supervisão humana. A skill própria `domain-modeling` não foi utilizada nem avaliada nesta atividade; os cenários futuros estão em `docs/skills/evaluation/domain-modeling.md`.
+
+A revisão independente posterior corrigiu a classificação desta atividade e os indicadores de skills, diferenciando a utilização da skill nativa da criação, utilização e avaliação das skills próprias.
 
 ## 6. Prompts e skills
 
@@ -330,16 +346,17 @@ Novas atividades serão adicionadas durante o desenvolvimento.
 | ADRs elaborados | 8 |
 | Versão do PRD | 1.1.0 |
 | Versão da especificação técnica | 1.0.0 |
-| Skills implementadas | 0 |
-| Skills avaliadas | 0 |
+| Skills próprias criadas | 1 |
+| Skills próprias avaliadas | 0 |
 | Registros de intervenção no planejamento | 3 |
 | Intervenções técnicas sobre implementação | 0 |
-| Intervenções de configuração do ambiente | 1 |
+| Intervenções de configuração e preparação do ambiente | 2 |
 | Atividades registradas com agente livre após o planejamento inicial | 1 |
 | Versão do Codex CLI registrada | 0.175.0 |
-| Skills implementadas após a validação do ambiente | 0 |
+| Skills próprias utilizadas | 0 |
 | Conexões HTTP externas estabelecidas no teste de rede | 0 |
 | Revisões independentes da evidência de ambiente registradas | 1 |
+| Skills nativas utilizadas | 1 |
 
 Os indicadores deverão ser atualizados com base em informações efetivamente disponíveis.
 
@@ -371,3 +388,5 @@ Estas reflexões são preliminares e deverão ser complementadas com as experiê
 | 2026-12-09 | Planejamento inicial | Registro retrospectivo da preparação do ambiente, elaboração do PRD, decisões arquiteturais e especificação técnica |
 | 2026-12-09 | Validação do ambiente Codex | Evidência retrospectiva da configuração declarada, das correções humanas, da validação de MCPs e dos testes controlados de escrita e rede |
 | 2026-12-09 | Revisão independente da evidência de ambiente | Correções documentais solicitadas pelo responsável, distintas das falhas históricas de configuração, incorporadas aos registros |
+| 2026-12-09 | Criação da skill domain-modeling 1.0.0 | Skill criada por agente com skill nativa `skill-creator`, sob supervisão humana; cenários definidos, sem uso ou avaliação executada |
+| 2026-12-09 | Revisão independente da criação da skill domain-modeling | Classificação corrigida para agente com skill nativa `skill-creator`; indicadores de skills e campos de evolução ajustados |
