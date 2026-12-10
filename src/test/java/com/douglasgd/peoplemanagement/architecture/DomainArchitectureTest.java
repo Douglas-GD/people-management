@@ -13,6 +13,7 @@ import com.tngtech.archunit.lang.ArchRule;
 class DomainArchitectureTest {
 
     private static final String DOMAIN_PACKAGE = "..domain..";
+    private static final String APPLICATION_PACKAGE = "..application..";
 
     @ArchTest
     static final ArchRule domainShouldNotDependOnSpring = noClasses()
@@ -34,4 +35,20 @@ class DomainArchitectureTest {
             .that().resideInAPackage(DOMAIN_PACKAGE)
             .should().dependOnClassesThat().resideInAnyPackage(
                     "..application..", "..infrastructure..", "..interfaces..");
+
+    @ArchTest
+    static final ArchRule applicationShouldNotDependOnInfrastructure = noClasses()
+            .that().resideInAPackage(APPLICATION_PACKAGE)
+            .should().dependOnClassesThat().resideInAnyPackage("..infrastructure..");
+
+    @ArchTest
+    static final ArchRule applicationShouldNotDependOnInboundAdapters = noClasses()
+            .that().resideInAPackage(APPLICATION_PACKAGE)
+            .should().dependOnClassesThat().resideInAnyPackage("..interfaces..");
+
+    @ArchTest
+    static final ArchRule applicationShouldNotDependOnFrameworks = noClasses()
+            .that().resideInAPackage(APPLICATION_PACKAGE)
+            .should().dependOnClassesThat().resideInAnyPackage(
+                    "org.springframework..", "jakarta.persistence..", "org.hibernate..", "org.apache.kafka..");
 }

@@ -201,13 +201,13 @@ A estratégia inicial prevê as seguintes skills:
 | Skill | Versão inicial | Versão atual | Situação |
 |---|---|---|---|
 | domain-modeling | 1.0.0 | 1.1.0 | 1.0.0 utilizada e parcialmente avaliada; 1.1.0 utilizada na camada de domínio completa, com testes unitários aprovados. |
-| application-use-case | 1.0.0 | 1.0.0 | Criada; não utilizada nem avaliada |
+| application-use-case | 1.0.0 | 1.0.0 | Utilizada e revisada na camada de aplicação; comandos, consultas, portas e fronteira transacional coordenados sem framework. |
 | persistence-and-migrations | 1.0.0 | 1.0.0 | Criada; não utilizada nem avaliada |
 | rest-api | 1.0.0 | 1.0.0 | Criada; não utilizada nem avaliada |
 | messaging-and-outbox | 1.0.0 | 1.0.0 | Criada; não utilizada nem avaliada |
 | audit-history | 1.0.0 | 1.0.0 | Criada; não utilizada nem avaliada |
-| automated-testing | 1.0.0 | 1.0.0 | Utilizada nos testes unitários da camada de domínio; não avaliada separadamente. |
-| engineering-review | 1.0.0 | 1.0.0 | Utilizada na revisão independente da camada de domínio; achados registrados. |
+| automated-testing | 1.0.0 | 1.0.0 | Utilizada nos testes unitários e arquiteturais das camadas de domínio e aplicação; não avaliada separadamente. |
+| engineering-review | 1.0.0 | 1.0.0 | Utilizada nas revisões independentes das camadas de domínio e aplicação; achados registrados. |
 
 Para cada evolução serão registrados:
 
@@ -281,6 +281,20 @@ A revisão identificou dois problemas concretos: os eventos públicos aceitam co
 Com autorização prévia, `domain-modeling` 1.1.0 restringiu `EmployeeCreatedEvent` ao status `ACTIVE` e `EmployeeStatusChangedEvent` à transição `ACTIVE -> INACTIVE`. `automated-testing` 1.0.0 adicionou testes unitários de rejeição direta para os eventos inválidos e as quatro regras ArchUnit ARCH-001 a ARCH-004.
 
 A dependência de teste `com.tngtech.archunit:archunit-junit5:1.3.0` foi declarada. A execução offline dos testes foi inicialmente bloqueada porque esse artefato não existia no `.maven-cache`; nenhum ambiente foi alterado no sandbox. Posteriormente, o responsável executou externamente `./mvnw clean verify`, com `BUILD SUCCESS`, 54 testes aprovados, zero falhas, zero erros, zero ignorados e duração de 53,794 segundos. A evidência está em `docs/ai-sessions/0008-review-findings-correction.md`.
+
+### 5.10. Implementação da camada de aplicação
+
+Com aprovação humana prévia, `application-use-case` 1.0.0 orientou a criação dos casos de uso de Department, Position e Employee, suas portas, comandos, consultas e resultados sem dependência de framework. As escritas de criação e inativação são coordenadas por `TransactionRunner`; para Employee, a persistência do agregado e o registro de seus eventos na Outbox ocorrem dentro da mesma fronteira lógica. O adaptador transacional de infraestrutura e a validação de atomicidade física permanecem para as atividades especializadas aprovadas posteriormente. Eventos de auditoria não foram incluídos.
+
+`automated-testing` 1.0.0 orientou 14 testes unitários isolados dos casos de uso, com dados sintéticos. Eles verificam sucesso, conflito de email, referência inválida, recurso inexistente, inativação idempotente sem gravação ou evento e encaminhamento dos filtros, paginação e ordenação para a porta de consulta. A execução direcionada foi aprovada com 14 testes, zero falhas, zero erros e zero ignorados. A suíte offline completa executou 68 testes: 67 foram aprovados; o único erro foi o teste preexistente de contexto, bloqueado porque o sandbox não permite acesso ao socket Docker exigido pelo Testcontainers. Nenhuma configuração, ambiente ou teste preexistente foi alterado para contornar o bloqueio. A evidência está em `docs/ai-sessions/0009-application-layer.md`.
+
+### 5.11. Revisão e correção da camada de aplicação
+
+`engineering-review` 1.0.0 revisou a camada de aplicação contra PRD, especificação técnica, ADR-0002, ADR-0003, ADR-0006 e ADR-0007. Foram encontrados dois problemas concretos: o contrato de paginação não expressava o desempate obrigatório por identificador, e ARCH-005, ARCH-006 e ARCH-011 não possuíam verificação automática. Não foram encontrados vazamentos de Spring, JPA, Kafka, adaptadores de infraestrutura ou entrada na aplicação.
+
+Com autorização prévia, `application-use-case` 1.0.0 incluiu o desempate por `id` no `PageRequest` e formalizou a responsabilidade da porta de consulta. `automated-testing` 1.0.0 acrescentou as três regras ArchUnit, cenários para referência de cargo inexistente e a comprovação de que os quatro comandos de escrita usam `TransactionRunner`. A execução offline dirigida foi aprovada com 26 testes, zero falhas, zero erros e zero ignorados. O teste de contexto dependente de Docker não foi reexecutado, conforme escopo aprovado. A evidência está em `docs/ai-sessions/0010-application-layer-review.md`.
+
+Posteriormente, o responsável executou externamente a verificação completa, com `BUILD SUCCESS`, 76 testes aprovados, zero falhas, zero erros, zero ignorados e duração de 41,671 segundos. Essa evidência humana valida a camada de aplicação e suas salvaguardas após as correções.
 
 ## 6. Prompts e skills
 
@@ -435,7 +449,7 @@ Novas atividades serão adicionadas durante o desenvolvimento.
 | Total de intervenções registradas | 8 |
 | Atividades registradas com agente livre após o planejamento inicial | 1 |
 | Versão do Codex CLI registrada | 0.175.0 |
-| Skills próprias utilizadas | 3 |
+| Skills próprias utilizadas | 4 |
 | Conexões HTTP externas estabelecidas no teste de rede | 0 |
 | Revisões independentes da evidência de ambiente registradas | 1 |
 | Skills nativas utilizadas | 1 |
@@ -482,6 +496,8 @@ Estas reflexões são preliminares e deverão ser complementadas com as experiê
 | 2026-12-10 | Camada de domínio completa | `domain-modeling` 1.1.0 e `automated-testing` 1.0.0 utilizados; 45 testes unitários aprovados; verificações completas bloqueadas pelo Docker indisponível no sandbox |
 | 2026-12-10 | Revisão independente da camada de domínio | `engineering-review` 1.0.0 utilizada; evidência externa de `clean verify` aprovada com 46 testes; dois problemas concretos registrados |
 | 2026-12-10 | Correção dos achados da revisão de domínio | Eventos restringidos e ARCH-001 a ARCH-004 implementadas; validação externa aprovada com 54 testes |
+| 2026-12-10 | Camada de aplicação | `application-use-case` 1.0.0 e `automated-testing` 1.0.0 utilizados; 14 testes direcionados aprovados; suíte completa bloqueada somente pelo Docker indisponível no sandbox |
+| 2026-12-10 | Revisão da camada de aplicação | `engineering-review`, `application-use-case` e `automated-testing` utilizados; desempate de ordenação e ARCH-005, ARCH-006, ARCH-011 corrigidos; 26 testes direcionados aprovados |
 
 
 # Registro de engenharia — avaliação comparativa de `domain-modeling`
