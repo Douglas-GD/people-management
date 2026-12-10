@@ -9,13 +9,13 @@ Este diretório documenta as skills do kit de engenharia com agentes. As instru�
 | Skill | Versão atual | Situação | Responsabilidade |
 |---|---:|---|---|
 | `domain-modeling` | 1.1.0 | Versão 1.0.0 utilizada e parcialmente avaliada: 1 cenário aprovado após revisão e refinamentos, 2 parcialmente avaliados e 5 não executados. Versão 1.1.0 evoluída; avaliação comparativa pendente. | Modelar agregados, entidades, objetos de valor, serviços, eventos, invariantes, tempo e reconstituição. |
-| `application-use-case` | — | Planejada | Coordenar casos de uso, comandos, consultas e portas. |
-| `persistence-and-migrations` | — | Planejada | Implementar persistência, migrations e integridade. |
-| `rest-api` | — | Planejada | Implementar contratos e interfaces HTTP. |
-| `messaging-and-outbox` | — | Planejada | Implementar eventos de integração, publicação e consumo. |
-| `audit-history` | — | Planejada | Preservar histórico e auditoria. |
-| `automated-testing` | — | Planejada | Implementar testes e verificações automatizadas. |
-| `engineering-review` | — | Planejada | Realizar revisão técnica independente. |
+| `application-use-case` | 1.0.0 | Criada; não utilizada nem avaliada. | Coordenar casos de uso, comandos, consultas e portas. |
+| `persistence-and-migrations` | 1.0.0 | Criada; não utilizada nem avaliada. | Implementar migrations, persistência e integridade de banco. |
+| `rest-api` | 1.0.0 | Criada; não utilizada nem avaliada. | Implementar contratos e interfaces HTTP. |
+| `messaging-and-outbox` | 1.0.0 | Criada; não utilizada nem avaliada. | Implementar contratos de eventos, Outbox, publicação e consumo. |
+| `audit-history` | 1.0.0 | Criada; não utilizada nem avaliada. | Preservar versões históricas imutáveis e auditoria assíncrona. |
+| `automated-testing` | 1.0.0 | Criada; não utilizada nem avaliada. | Implementar testes e verificações automatizadas. |
+| `engineering-review` | 1.0.0 | Criada; não utilizada nem avaliada. | Realizar revisão técnica independente baseada em evidências. |
 
 ## Domain Modeling 1.0.0
 
@@ -51,3 +51,7 @@ Qualquer alteração de skill deverá ser motivada por uso observado, mudança n
 - referência ao commit correspondente, quando existir.
 
 Não registrar resultados, intervenções ou commits inexistentes. Repetir a avaliação quando a skill ou decisão arquitetural relevante mudar e submeter a evolução à revisão humana.
+
+## Skills criadas em 2026-12-10
+
+As sete skills iniciais restantes foram criadas para concretizar os recortes do ADR-0008, sem introduzir regras de negócio, protocolos de avaliação ou artefatos de aplicação. Cada uma referencia as fontes normativas, delimita responsabilidades frente às demais e exige decisão humana para lacunas materiais. Elas ainda não foram utilizadas em requisitos reais; seus resultados de uso e qualquer evolução serão registrados somente quando observados.

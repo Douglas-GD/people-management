@@ -201,13 +201,13 @@ A estratégia inicial prevê as seguintes skills:
 | Skill | Versão inicial | Versão atual | Situação |
 |---|---|---|---|
 | domain-modeling | 1.0.0 | 1.1.0 | 1.0.0 utilizada e parcialmente avaliada; 1.1.0 evoluída com avaliação comparativa pendente |
-| application-use-case | — | — | Planejada |
-| persistence-and-migrations | — | — | Planejada |
-| rest-api | — | — | Planejada |
-| messaging-and-outbox | — | — | Planejada |
-| audit-history | — | — | Planejada |
-| automated-testing | — | — | Planejada |
-| engineering-review | — | — | Planejada |
+| application-use-case | 1.0.0 | 1.0.0 | Criada; não utilizada nem avaliada |
+| persistence-and-migrations | 1.0.0 | 1.0.0 | Criada; não utilizada nem avaliada |
+| rest-api | 1.0.0 | 1.0.0 | Criada; não utilizada nem avaliada |
+| messaging-and-outbox | 1.0.0 | 1.0.0 | Criada; não utilizada nem avaliada |
+| audit-history | 1.0.0 | 1.0.0 | Criada; não utilizada nem avaliada |
+| automated-testing | 1.0.0 | 1.0.0 | Criada; não utilizada nem avaliada |
+| engineering-review | 1.0.0 | 1.0.0 | Criada; não utilizada nem avaliada |
 
 Para cada evolução serão registrados:
 
@@ -259,6 +259,10 @@ Também foram identificadas pendências técnicas preexistentes: separação ent
 A skill nativa `skill-creator` foi utilizada para evoluir a skill própria `domain-modeling` a partir das evidências de INT-006 e INT-007. A alteração de identificação prévia de lacunas evita transformar ambiguidades em decisões implícitas; a exigência de aprovação humana preserva a autoridade sobre restrições não normativas; o mapeamento de limites individuais e compostos evita omissões de fronteira; e o isolamento de invariantes reduz testes cujo resultado é mascarado por outra restrição.
 
 A versão 1.1.0 não incorpora regras específicas de `EmailAddress`, não altera o escopo das skills futuras de testes e revisão e não usa a implementação corrigida como prova de eficácia. O protocolo comparativo controlado foi definido e revisado em `docs/skills/evaluation/domain-modeling-1.1.0.md`: bases seladas, ambiguidades genuínas, aprovação humana padronizada, rubrica por fase e verificação-oráculo independente. Ele não foi executado. Os resultados da avaliação 1.0.0 foram preservados integralmente.
+
+### 5.6. Criação das sete skills previstas no ADR-0008
+
+Após plano aprovado pelo responsável, a skill nativa `skill-creator` foi utilizada para criar `application-use-case`, `persistence-and-migrations`, `messaging-and-outbox`, `audit-history`, `rest-api`, `automated-testing` e `engineering-review`, todas na versão 1.0.0. As instruções foram mantidas concisas e referenciam os documentos normativos em vez de duplicá-los. A validação estrutural foi aprovada para as sete skills; a evidência original está em `docs/ai-sessions/0005-adr-0008-remaining-skills.md`.
 
 ## 6. Prompts e skills
 
@@ -404,7 +408,7 @@ Novas atividades serão adicionadas durante o desenvolvimento.
 | ADRs elaborados | 8 |
 | Versão do PRD | 1.1.0 |
 | Versão da especificação técnica | 1.0.0 |
-| Skills próprias criadas | 1 |
+| Skills próprias criadas | 8 |
 | Skills próprias avaliadas | 1; DM-EVAL-001 aprovado, DM-EVAL-002 e DM-EVAL-007 parciais |
 | Intervenções no planejamento inicial | 3 |
 | Intervenções no planejamento de implementação | 1 |
@@ -456,6 +460,7 @@ Estas reflexões são preliminares e deverão ser complementadas com as experiê
 | 2026-12-09 | Suíte completa fora do sandbox | Execução humana de `./mvnw -o clean test`: 13 testes aprovados; pendências técnicas preexistentes registradas sem atribuição ao EmailAddress |
 | 2026-12-09 | Intervenções INT-006 a INT-008 | Registro da deficiência de planejamento, do refinamento técnico e da solução humana para o cache Maven isolado |
 | 2026-12-09 | Evolução da skill domain-modeling 1.1.0 | Skill nativa `skill-creator` utilizada; protocolo comparativo controlado definido e não executado; histórico da 1.0.0 preservado |
+| 2026-12-10 | Criação das sete skills restantes do ADR-0008 | Sete skills 1.0.0 criadas com a skill nativa `skill-creator`; ainda não utilizadas nem avaliadas |
 
 
 # Registro de engenharia — avaliação comparativa de `domain-modeling`
