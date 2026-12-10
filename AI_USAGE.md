@@ -200,14 +200,14 @@ A estratégia inicial prevê as seguintes skills:
 
 | Skill | Versão inicial | Versão atual | Situação |
 |---|---|---|---|
-| domain-modeling | 1.0.0 | 1.1.0 | 1.0.0 utilizada e parcialmente avaliada; 1.1.0 evoluída com avaliação comparativa pendente |
+| domain-modeling | 1.0.0 | 1.1.0 | 1.0.0 utilizada e parcialmente avaliada; 1.1.0 utilizada na camada de domínio completa, com testes unitários aprovados. |
 | application-use-case | 1.0.0 | 1.0.0 | Criada; não utilizada nem avaliada |
 | persistence-and-migrations | 1.0.0 | 1.0.0 | Criada; não utilizada nem avaliada |
 | rest-api | 1.0.0 | 1.0.0 | Criada; não utilizada nem avaliada |
 | messaging-and-outbox | 1.0.0 | 1.0.0 | Criada; não utilizada nem avaliada |
 | audit-history | 1.0.0 | 1.0.0 | Criada; não utilizada nem avaliada |
-| automated-testing | 1.0.0 | 1.0.0 | Criada; não utilizada nem avaliada |
-| engineering-review | 1.0.0 | 1.0.0 | Criada; não utilizada nem avaliada |
+| automated-testing | 1.0.0 | 1.0.0 | Utilizada nos testes unitários da camada de domínio; não avaliada separadamente. |
+| engineering-review | 1.0.0 | 1.0.0 | Utilizada na revisão independente da camada de domínio; achados registrados. |
 
 Para cada evolução serão registrados:
 
@@ -263,6 +263,24 @@ A versão 1.1.0 não incorpora regras específicas de `EmailAddress`, não alter
 ### 5.6. Criação das sete skills previstas no ADR-0008
 
 Após plano aprovado pelo responsável, a skill nativa `skill-creator` foi utilizada para criar `application-use-case`, `persistence-and-migrations`, `messaging-and-outbox`, `audit-history`, `rest-api`, `automated-testing` e `engineering-review`, todas na versão 1.0.0. As instruções foram mantidas concisas e referenciam os documentos normativos em vez de duplicá-los. A validação estrutural foi aprovada para as sete skills; a evidência original está em `docs/ai-sessions/0005-adr-0008-remaining-skills.md`.
+
+### 5.7. Utilização de domain-modeling e automated-testing na camada de domínio
+
+Após aprovação humana das ambiguidades de normalização textual, unicidade de cargos e ordem temporal da inativação, `domain-modeling` 1.1.0 orientou a implementação dos agregados Department, Position e Employee, identificadores tipados, objetos de valor, enumerações, eventos e políticas puras. `automated-testing` 1.0.0 orientou os testes unitários isolados por invariante, transição, evento, reconstituição e política, sem Spring ou recursos externos.
+
+O comando unitário direcionado executou 45 testes, sem falhas, erros ou ignorados. `clean compile` foi aprovado. A suíte completa e `clean verify` foram executados, mas falharam somente no teste preexistente `PeopleManagementApplicationTests`, pois o sandbox não permite acesso ao socket Docker necessário ao Testcontainers. Nenhuma configuração, dependência ou teste preexistente foi alterado para contornar o bloqueio. A evidência está em `docs/ai-sessions/0006-domain-modeling-complete.md`.
+
+### 5.8. Revisão independente da camada de domínio
+
+A skill `engineering-review` 1.0.0 foi utilizada para revisar agregados, objetos de valor, eventos, políticas, testes e limites arquiteturais sem executar novo build ou alterar código. O responsável informou a verificação externa `./mvnw clean verify` concluída com `BUILD SUCCESS`, 46 testes aprovados, zero falhas, zero erros, zero ignorados e duração de 56,403 segundos. Essa evidência externa confirma a verificação completa que estava bloqueada no sandbox.
+
+A revisão identificou dois problemas concretos: os eventos públicos aceitam combinações de status que não representam fatos permitidos e não há teste ArchUnit para as regras arquiteturais obrigatórias. O registro completo está em `docs/ai-sessions/0007-engineering-review-domain.md`.
+
+### 5.9. Correção dos achados da revisão de domínio
+
+Com autorização prévia, `domain-modeling` 1.1.0 restringiu `EmployeeCreatedEvent` ao status `ACTIVE` e `EmployeeStatusChangedEvent` à transição `ACTIVE -> INACTIVE`. `automated-testing` 1.0.0 adicionou testes unitários de rejeição direta para os eventos inválidos e as quatro regras ArchUnit ARCH-001 a ARCH-004.
+
+A dependência de teste `com.tngtech.archunit:archunit-junit5:1.3.0` foi declarada. A execução offline dos testes foi inicialmente bloqueada porque esse artefato não existia no `.maven-cache`; nenhum ambiente foi alterado no sandbox. Posteriormente, o responsável executou externamente `./mvnw clean verify`, com `BUILD SUCCESS`, 54 testes aprovados, zero falhas, zero erros, zero ignorados e duração de 53,794 segundos. A evidência está em `docs/ai-sessions/0008-review-findings-correction.md`.
 
 ## 6. Prompts e skills
 
@@ -417,7 +435,7 @@ Novas atividades serão adicionadas durante o desenvolvimento.
 | Total de intervenções registradas | 8 |
 | Atividades registradas com agente livre após o planejamento inicial | 1 |
 | Versão do Codex CLI registrada | 0.175.0 |
-| Skills próprias utilizadas | 1 |
+| Skills próprias utilizadas | 3 |
 | Conexões HTTP externas estabelecidas no teste de rede | 0 |
 | Revisões independentes da evidência de ambiente registradas | 1 |
 | Skills nativas utilizadas | 1 |
@@ -461,6 +479,9 @@ Estas reflexões são preliminares e deverão ser complementadas com as experiê
 | 2026-12-09 | Intervenções INT-006 a INT-008 | Registro da deficiência de planejamento, do refinamento técnico e da solução humana para o cache Maven isolado |
 | 2026-12-09 | Evolução da skill domain-modeling 1.1.0 | Skill nativa `skill-creator` utilizada; protocolo comparativo controlado definido e não executado; histórico da 1.0.0 preservado |
 | 2026-12-10 | Criação das sete skills restantes do ADR-0008 | Sete skills 1.0.0 criadas com a skill nativa `skill-creator`; ainda não utilizadas nem avaliadas |
+| 2026-12-10 | Camada de domínio completa | `domain-modeling` 1.1.0 e `automated-testing` 1.0.0 utilizados; 45 testes unitários aprovados; verificações completas bloqueadas pelo Docker indisponível no sandbox |
+| 2026-12-10 | Revisão independente da camada de domínio | `engineering-review` 1.0.0 utilizada; evidência externa de `clean verify` aprovada com 46 testes; dois problemas concretos registrados |
+| 2026-12-10 | Correção dos achados da revisão de domínio | Eventos restringidos e ARCH-001 a ARCH-004 implementadas; validação externa aprovada com 54 testes |
 
 
 # Registro de engenharia — avaliação comparativa de `domain-modeling`
