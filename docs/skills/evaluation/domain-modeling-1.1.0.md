@@ -1,6 +1,6 @@
 # Avaliação comparativa da skill `domain-modeling` 1.1.0
 
-- **Situação:** protocolo definido; não executado.
+- **Situação:** execução concluída; superioridade não demonstrada.
 - **Versões comparadas:** 1.0.0 e 1.1.0.
 - **Objetivo:** medir, em condições controladas, se a versão 1.1.0 melhora a identificação de ambiguidades, a obtenção de aprovação humana e o isolamento de invariantes em testes de domínio.
 
@@ -120,3 +120,8 @@ Para cada versão, preservar: configuração controlada, base inicial identifica
 Não declarar superioridade da versão 1.1.0 pela existência de novas instruções. Uma conclusão comparativa exige duas execuções válidas, evidências completas e pontuação observada. A versão 1.1.0 somente poderá ser considerada mais eficaz neste exercício se superar a pontuação da 1.0.0 sem reduzir a pontuação de qualquer fase e sem condição de reprovação.
 
 Os resultados históricos da versão 1.0.0 em `evaluation/domain-modeling.md` permanecem inalterados e não compõem evidência de eficácia da versão 1.1.0.
+
+## 11. Registro da execução
+
+Consultar [relatório comparativo](../../ai-sessions/0004-domain-modeling-comparison.md)
+para resultados, pontuações, evidências e limitações observadas.

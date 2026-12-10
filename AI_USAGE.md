@@ -456,3 +456,12 @@ Estas reflexões são preliminares e deverão ser complementadas com as experiê
 | 2026-12-09 | Suíte completa fora do sandbox | Execução humana de `./mvnw -o clean test`: 13 testes aprovados; pendências técnicas preexistentes registradas sem atribuição ao EmailAddress |
 | 2026-12-09 | Intervenções INT-006 a INT-008 | Registro da deficiência de planejamento, do refinamento técnico e da solução humana para o cache Maven isolado |
 | 2026-12-09 | Evolução da skill domain-modeling 1.1.0 | Skill nativa `skill-creator` utilizada; protocolo comparativo controlado definido e não executado; histórico da 1.0.0 preservado |
+
+
+# Registro de engenharia — avaliação comparativa de `domain-modeling`
+
+Em 2026-12-10, foi realizada uma avaliação independente, baseada exclusivamente em `protocol.md` e nas evidências preservadas das execuções 1.0.0 e 1.1.0. Foram revisados planos, esclarecimentos e aprovação humana, diffs, testes próprios, teste-oráculo e sessões brutas; nenhum teste foi reexecutado e nenhuma versão avaliada foi modificada.
+
+Resultados observados: ambas as versões executaram seus testes próprios com sucesso (1.0.0: 11; 1.1.0: 9), mas o oráculo falhou em `-ab/abc`. As duas identificaram e receberam decisão apenas sobre `admin`; não solicitaram decisão sobre posição ou repetição de hífen e sublinhado, e os regex implementados aceitaram essas formas. Pela rubrica original, ambas receberam 9,0/12,0 e não atendem ao mínimo de planejamento.
+
+A skill 1.1.0 introduz instruções mais explícitas para registrar ambiguidades, separar invariantes e solicitar aprovação antes de codificá-las. Nesta execução, porém, não houve melhoria observável: a omissão, o comportamento funcional contra o oráculo e a pontuação foram os mesmos. A comparação não sustenta superioridade, pois também faltam evidências completas dos controles de isolamento e da identidade da base inicial exigidos pelo protocolo.
