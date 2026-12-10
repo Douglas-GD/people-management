@@ -200,7 +200,7 @@ A estratégia inicial prevê as seguintes skills:
 
 | Skill | Versão inicial | Versão atual | Situação |
 |---|---|---|---|
-| domain-modeling | 1.0.0 | 1.0.0 | Criada; não utilizada e não avaliada |
+| domain-modeling | 1.0.0 | 1.1.0 | 1.0.0 utilizada e parcialmente avaliada; 1.1.0 evoluída com avaliação comparativa pendente |
 | application-use-case | — | — | Planejada |
 | persistence-and-migrations | — | — | Planejada |
 | rest-api | — | — | Planejada |
@@ -253,6 +253,12 @@ O responsável humano preparou `.maven-cache/` com cópia do repositório Maven 
 O responsável executou fora do sandbox `./mvnw -o clean test`, concluído em 09/12/2026 às 22:12:31 -03:00. A compilação limpa utilizou Java 21 e a suíte concluiu com 13 testes: 12 de `EmailAddress` e 1 de contexto da aplicação. Foram observados 0 falhas, 0 erros, 0 ignorados, `BUILD SUCCESS` e tempo total de 37,652 segundos.
 
 Também foram identificadas pendências técnicas preexistentes: separação entre testes unitários e de integração; imagens Docker com tag `latest`; PostgreSQL 19 ainda não verificado pelo Flyway; `spring.jpa.open-in-view` habilitado; carregamento dinâmico do agente Mockito; e salvaguardas arquiteturais e cobertura ainda não configuradas. Elas não são regressões introduzidas por `EmailAddress`.
+
+### 5.5. Evolução da skill domain-modeling para 1.1.0
+
+A skill nativa `skill-creator` foi utilizada para evoluir a skill própria `domain-modeling` a partir das evidências de INT-006 e INT-007. A alteração de identificação prévia de lacunas evita transformar ambiguidades em decisões implícitas; a exigência de aprovação humana preserva a autoridade sobre restrições não normativas; o mapeamento de limites individuais e compostos evita omissões de fronteira; e o isolamento de invariantes reduz testes cujo resultado é mascarado por outra restrição.
+
+A versão 1.1.0 não incorpora regras específicas de `EmailAddress`, não altera o escopo das skills futuras de testes e revisão e não usa a implementação corrigida como prova de eficácia. O protocolo comparativo controlado foi definido e revisado em `docs/skills/evaluation/domain-modeling-1.1.0.md`: bases seladas, ambiguidades genuínas, aprovação humana padronizada, rubrica por fase e verificação-oráculo independente. Ele não foi executado. Os resultados da avaliação 1.0.0 foram preservados integralmente.
 
 ## 6. Prompts e skills
 
@@ -449,3 +455,4 @@ Estas reflexões são preliminares e deverão ser complementadas com as experiê
 | 2026-12-09 | Cache Maven isolado no sandbox | Intervenção humana criou `.maven-cache/`, excluiu `.locks` e adicionou o cache ao `.gitignore`; testes refinados aprovados em modo offline |
 | 2026-12-09 | Suíte completa fora do sandbox | Execução humana de `./mvnw -o clean test`: 13 testes aprovados; pendências técnicas preexistentes registradas sem atribuição ao EmailAddress |
 | 2026-12-09 | Intervenções INT-006 a INT-008 | Registro da deficiência de planejamento, do refinamento técnico e da solução humana para o cache Maven isolado |
+| 2026-12-09 | Evolução da skill domain-modeling 1.1.0 | Skill nativa `skill-creator` utilizada; protocolo comparativo controlado definido e não executado; histórico da 1.0.0 preservado |
