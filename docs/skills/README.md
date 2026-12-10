@@ -8,7 +8,7 @@ Este diretório documenta as skills do kit de engenharia com agentes. As instru�
 
 | Skill | Versão atual | Situação | Responsabilidade |
 |---|---:|---|---|
-| `domain-modeling` | 1.0.0 | Criada; não utilizada e não avaliada | Modelar agregados, entidades, objetos de valor, serviços, eventos, invariantes, tempo e reconstituição. |
+| `domain-modeling` | 1.0.0 | Utilizada e parcialmente avaliada: 1 cenário aprovado após revisão e refinamentos, 2 parcialmente avaliados e 5 não executados | Modelar agregados, entidades, objetos de valor, serviços, eventos, invariantes, tempo e reconstituição. |
 | `application-use-case` | — | Planejada | Coordenar casos de uso, comandos, consultas e portas. |
 | `persistence-and-migrations` | — | Planejada | Implementar persistência, migrations e integridade. |
 | `rest-api` | — | Planejada | Implementar contratos e interfaces HTTP. |
@@ -29,7 +29,7 @@ A skill orienta somente a camada `domain` dos módulos de negócio. `application
 
 ### Avaliação
 
-Os cenários reproduzíveis da versão 1.0.0 estão em [evaluation/domain-modeling.md](evaluation/domain-modeling.md). Eles estão definidos, mas não foram executados. A criação da skill não constitui uso efetivo nem avaliação.
+Os cenários reproduzíveis da versão 1.0.0 estão em [evaluation/domain-modeling.md](evaluation/domain-modeling.md). A skill foi utilizada na implementação de `EmailAddress` e parcialmente avaliada: DM-EVAL-001 foi aprovado após revisão e refinamentos; DM-EVAL-002 e DM-EVAL-007 foram avaliados parcialmente; os cinco cenários restantes não foram executados. A criação da skill, isoladamente, não constitui uso efetivo nem avaliação.
 
 ### Estratégia de evolução
 

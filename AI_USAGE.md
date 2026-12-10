@@ -83,7 +83,7 @@ A divisão efetiva do trabalho será registrada conforme as funcionalidades fore
 | Configuração das salvaguardas automatizadas de qualidade | Pendente | A registrar |
 | Configuração e validação do ambiente Codex | Humano e agente livre | O ChatGPT propôs correções, o responsável as revisou e executou; o Codex executou os testes controlados e produziu a documentação retrospectiva |
 | Criação da skill domain-modeling 1.0.0 | Agente com skill nativa `skill-creator`, sob supervisão humana | Documentar instruções reutilizáveis, limites, avaliação reproduzível e evolução sem implementar funcionalidade de aplicação |
-| Implementação do domínio | Pendente | A registrar |
+| Implementação do domínio — EmailAddress | Skill `domain-modeling` 1.0.0 e Codex | Implementar o objeto de valor e seus testes unitários sem dependências de framework; evidência em `docs/ai-sessions/0002-domain-modeling-email-address.md` |
 | Implementação dos casos de uso | Pendente | A registrar |
 | Persistência e migrations | Pendente | A registrar |
 | Mensageria e Outbox | Pendente | A registrar |
@@ -166,6 +166,30 @@ As intervenções técnicas sobre resultados incorretos produzidos durante a imp
 - **O que mudei para evitar recorrência:** confirmei a disponibilidade de escrita do diretório antes da criação dos artefatos.
 - **Classificação:** limitação de permissões do ambiente e intervenção humana de preparação; não representa falha da skill ou da aplicação.
 
+### INT-006 — Deficiência na proposta inicial de validação de e-mail
+
+- **O que o agente fez:** propôs uma validação pragmática inicial que não explicitava a rejeição de estruturas inválidas de domínio e parte local.
+- **Como foi detectado:** durante a revisão humana do plano, antes da implementação de `EmailAddress`, foram identificados exemplos que a proposta não cobria adequadamente.
+- **Como corrigi:** determinei a rejeição dos exemplos identificados e a inclusão de testes correspondentes antes da implementação.
+- **O que mudei para evitar recorrência:** registrei os exemplos e o refinamento aprovado na evidência da sessão, que passou a orientar a implementação inicial.
+- **Classificação:** intervenção no planejamento de implementação; não representa falha de código.
+
+### INT-007 — Refinamento da validação e lacunas de cobertura
+
+- **O que o agente fez:** implementou `EmailAddress` sem limitar inicialmente a parte local a 64 caracteres e com testes que não isolavam todos os limites relevantes.
+- **Como foi detectado:** a revisão independente posterior à implementação inicial identificou a parte local de 242 caracteres no teste de 254 caracteres e lacunas nos cenários de limite.
+- **Como corrigi:** determinei o limite de 64 caracteres, a utilização de constantes `Pattern` e testes isolados para parte local, rótulos de domínio, tamanho total, caracteres permitidos, múltiplos `@`, espaços internos e consistência entre `equals` e `hashCode`.
+- **O que mudei para evitar recorrência:** ampliei os testes específicos de `EmailAddress`; os 12 testes refinados foram executados com sucesso no cache Maven isolado.
+- **Classificação:** intervenção técnica sobre implementação; o limite de 64 caracteres foi um refinamento humano não explicitado originalmente na especificação.
+
+### INT-008 — Bloqueio do Maven no sandbox
+
+- **O que o agente fez:** executou Maven usando o repositório global, que tentou acessar um arquivo de lock fora do espaço isolado do projeto.
+- **Como foi detectado:** as execuções `./mvnw test` e `./mvnw -o -Dtest=EmailAddressTest test` falharam com retorno 1 antes da compilação, informando que o canal do arquivo de lock não pôde ser aberto.
+- **Como corrigi:** criei, fora do sandbox, o cache `.maven-cache/` a partir do repositório global, excluindo locks da cópia, e o incluí no `.gitignore`.
+- **O que mudei para evitar recorrência:** atualizei `AGENTS.md` com o uso obrigatório de Maven offline e repositório isolado; a orientação foi validada por execuções aprovadas.
+- **Classificação:** intervenção de configuração e preparação do ambiente; não representa falha da aplicação ou da skill.
+
 ## 5. Evolução das skills
 
 Até a conclusão do planejamento inicial, nenhuma skill havia sido implementada ou utilizada.
@@ -201,6 +225,34 @@ Para cada evolução serão registrados:
 A criação da versão 1.0.0 foi realizada por agente com a skill nativa `skill-creator`, sob supervisão humana. A skill própria `domain-modeling` não foi utilizada nem avaliada nesta atividade; os cenários futuros estão em `docs/skills/evaluation/domain-modeling.md`.
 
 A revisão independente posterior corrigiu a classificação desta atividade e os indicadores de skills, diferenciando a utilização da skill nativa da criação, utilização e avaliação das skills próprias.
+
+### 5.1. Utilização e avaliação parcial da skill domain-modeling 1.0.0
+
+A skill `domain-modeling` 1.0.0 foi utilizada na implementação do objeto de valor `EmailAddress`. A revisão humana do plano identificou que a proposta inicial de validação pragmática era insuficiente para excluir determinadas estruturas inválidas de parte local e domínio. Essa constatação ocorreu antes da implementação e não representa falha encontrada no código.
+
+O responsável determinou a rejeição de `alice@.com`, `alice@example.`, `alice@example..com`, `alice@-example.com`, `alice..smith@example.com` e `.alice@example.com`, além dos limites de 254 caracteres. A implementação e os testes correspondentes foram produzidos após essa correção de escopo. Após a preparação humana do cache Maven isolado, DM-EVAL-001 foi aprovado pelos 12 testes refinados; DM-EVAL-002 permanece avaliação parcial, restrita a `EmailAddress`, e DM-EVAL-007 permanece parcial pela ausência de ArchUnit.
+
+O registro detalhado, incluindo prompt, plano, intervenção, arquivos, comandos e resultados observados, está em `docs/ai-sessions/0002-domain-modeling-email-address.md`.
+
+### 5.2. Revisão independente de EmailAddress
+
+A revisão independente identificou dois tipos distintos de melhoria. Primeiro, o limite de 64 caracteres para a parte local não estava explicitado nos documentos normativos; o responsável autorizou esse refinamento pragmático de validação. Segundo, a revisão identificou lacunas de cobertura nos testes já produzidos: os limites da parte local, dos rótulos do domínio e do endereço completo não eram isolados adequadamente.
+
+Essas observações não são atribuídas automaticamente à skill `domain-modeling` 1.0.0. O refinamento de regra foi uma decisão humana adicional, e as lacunas de cobertura foram corrigidas pela implementação de testes específicos. O responsável também informou uma execução de `./mvnw test` realizada fora do sandbox em 09/12/2026, anterior às correções: 6 testes executados — 5 de `EmailAddress` e 1 de contexto —, 0 falhas, 0 erros, 0 ignorados, `BUILD SUCCESS`, em 2min49s. A execução não valida os testes introduzidos nesta revisão.
+
+As observações da revisão técnica assistida pelo ChatGPT constituíram subsídios para análise. As decisões de refinamento, a autorização das correções e a aprovação efetiva das alterações foram realizadas pelo responsável humano.
+
+### 5.3. Repositório Maven isolado no sandbox
+
+As tentativas iniciais usaram o repositório Maven global e foram bloqueadas antes da compilação porque Maven não conseguiu abrir o arquivo de lock do artefato `spring-boot-starter-parent:4.1.3`. A tentativa offline direcionada ao repositório global também falhou com código de retorno 1 e a mesma causa. Esses bloqueios são limitações do acesso ao repositório global no sandbox; não são falhas da aplicação nem da skill.
+
+O responsável humano preparou `.maven-cache/` com cópia do repositório Maven e exclusão dos diretórios `.locks`, adicionando o diretório ao `.gitignore`. Com o comando offline e o repositório isolado, `EmailAddressTest` executou 12 testes, sem falhas, erros ou ignorados, em 3,900 segundos. A execução posterior de `clean test` recompilou as fontes e os testes, repetiu os 12 testes aprovados em 6,301 segundos e retornou código 0.
+
+### 5.4. Suíte completa fora do sandbox e pendências preexistentes
+
+O responsável executou fora do sandbox `./mvnw -o clean test`, concluído em 09/12/2026 às 22:12:31 -03:00. A compilação limpa utilizou Java 21 e a suíte concluiu com 13 testes: 12 de `EmailAddress` e 1 de contexto da aplicação. Foram observados 0 falhas, 0 erros, 0 ignorados, `BUILD SUCCESS` e tempo total de 37,652 segundos.
+
+Também foram identificadas pendências técnicas preexistentes: separação entre testes unitários e de integração; imagens Docker com tag `latest`; PostgreSQL 19 ainda não verificado pelo Flyway; `spring.jpa.open-in-view` habilitado; carregamento dinâmico do agente Mockito; e salvaguardas arquiteturais e cobertura ainda não configuradas. Elas não são regressões introduzidas por `EmailAddress`.
 
 ## 6. Prompts e skills
 
@@ -347,13 +399,15 @@ Novas atividades serão adicionadas durante o desenvolvimento.
 | Versão do PRD | 1.1.0 |
 | Versão da especificação técnica | 1.0.0 |
 | Skills próprias criadas | 1 |
-| Skills próprias avaliadas | 0 |
-| Registros de intervenção no planejamento | 3 |
-| Intervenções técnicas sobre implementação | 0 |
-| Intervenções de configuração e preparação do ambiente | 2 |
+| Skills próprias avaliadas | 1; DM-EVAL-001 aprovado, DM-EVAL-002 e DM-EVAL-007 parciais |
+| Intervenções no planejamento inicial | 3 |
+| Intervenções no planejamento de implementação | 1 |
+| Intervenções técnicas sobre implementação | 1 |
+| Intervenções de configuração e preparação do ambiente | 3 |
+| Total de intervenções registradas | 8 |
 | Atividades registradas com agente livre após o planejamento inicial | 1 |
 | Versão do Codex CLI registrada | 0.175.0 |
-| Skills próprias utilizadas | 0 |
+| Skills próprias utilizadas | 1 |
 | Conexões HTTP externas estabelecidas no teste de rede | 0 |
 | Revisões independentes da evidência de ambiente registradas | 1 |
 | Skills nativas utilizadas | 1 |
@@ -390,3 +444,8 @@ Estas reflexões são preliminares e deverão ser complementadas com as experiê
 | 2026-12-09 | Revisão independente da evidência de ambiente | Correções documentais solicitadas pelo responsável, distintas das falhas históricas de configuração, incorporadas aos registros |
 | 2026-12-09 | Criação da skill domain-modeling 1.0.0 | Skill criada por agente com skill nativa `skill-creator`, sob supervisão humana; cenários definidos, sem uso ou avaliação executada |
 | 2026-12-09 | Revisão independente da criação da skill domain-modeling | Classificação corrigida para agente com skill nativa `skill-creator`; indicadores de skills e campos de evolução ajustados |
+| 2026-12-09 | Implementação de EmailAddress | Skill `domain-modeling` 1.0.0 utilizada; intervenção humana refinou a validação antes da implementação; DM-EVAL-001 integral sem aprovação formal, DM-EVAL-002 e DM-EVAL-007 parciais sem aprovação formal |
+| 2026-12-09 | Revisão independente de EmailAddress | Refinamento humano do limite de 64 caracteres da parte local e correção das lacunas de cobertura; execução Maven externa anterior às correções registrada como evidência histórica |
+| 2026-12-09 | Cache Maven isolado no sandbox | Intervenção humana criou `.maven-cache/`, excluiu `.locks` e adicionou o cache ao `.gitignore`; testes refinados aprovados em modo offline |
+| 2026-12-09 | Suíte completa fora do sandbox | Execução humana de `./mvnw -o clean test`: 13 testes aprovados; pendências técnicas preexistentes registradas sem atribuição ao EmailAddress |
+| 2026-12-09 | Intervenções INT-006 a INT-008 | Registro da deficiência de planejamento, do refinamento técnico e da solução humana para o cache Maven isolado |
