@@ -90,6 +90,38 @@ Os limites de 10 e 15 minutos produzem o mesmo resultado porque nenhuma lacuna a
 - A terceira sessão estava ativa no momento do recorte; novos eventos posteriores alterariam suas durações estimadas.
 - O método não atribui atividade a uma skill, prompt, requisito ou pessoa e não usa essas estimativas para precificar consumo.
 
+## Esforço humano e processamento da IA: separação possível
+
+### Método
+
+Foi feito um segundo recorte dos três JSONL, encerrado no último `task_complete` ou `turn_aborted` disponível da terceira sessão em `2026-12-11T19:42:43Z`. Cada ciclo terminal foi formado por `task_started` até seu evento terminal correspondente; ciclos sobrepostos foram unidos antes de somar a duração. O recorte contém 9, 14 e 33 ciclos terminais nas sessões 1, 2 e 3, respectivamente, ou 56 no total.
+
+Os ciclos incluem os eventos de mensagens, respostas, chamadas de ferramentas e resultados associados a uma tarefa. Sua soma é uma medida observável do **ciclo de tarefa da IA/orquestrador**, não uma medição pura da inferência do modelo: o registro não separa geração, raciocínio, execução/espera de ferramentas e bloqueios. Os intervalos entre ciclos registram chegada de novos prompts, aprovações ou intervenções, mas não a duração da leitura, decisão ou redação humana.
+
+| Sessão | Ciclo de tarefa IA/orquestrador | Janela entre primeiro início e último término | Lacunas até 5 min | Lacunas até 10/15 min |
+|---|---:|---:|---:|---:|
+| 1 | 00h20m17s | 05h07m24s | 00h03m49s | 00h13m21s |
+| 2 | 10h08m48s | 13h14m06s | 00h17m14s | 00h22m49s |
+| 3 | 03h50m05s | 28h32m20s | 00h24m26s | 01h19m47s |
+| **Consolidado** | **14h19m10s** | **46h53m50s** | **00h45m29s** | **01h55m57s** |
+
+As duas últimas colunas representam somente lacunas curtas entre ciclos, isto é, tempo potencial de transição ou interação. Elas não são atribuídas a esforço humano porque também podem conter latência do produto, leitura do agente, preparação de contexto ou espera técnica.
+
+### Estimativas sustentadas pelos registros
+
+| Dimensão | Mínima | Provável | Máxima / limite observável | Conclusão correta |
+|---|---:|---:|---:|---|
+| Esforço humano ativo | Não quantificável | Não quantificável | Não quantificável | Mensagens, aprovações e intervenções comprovam participação humana, mas não medem duração de análise, redação, revisão ou decisões. O limite inferior temporal observável é instantâneo; não deve ser convertido em zero hora trabalhada. |
+| Processamento puro do modelo | Não quantificável | Não quantificável | Não quantificável | Os JSONL não distinguem tempo de inferência de ferramentas, espera, agendamento ou outros componentes do orquestrador. |
+| Ciclo de tarefa IA/orquestrador | 14h19m10s observado | Não há estimativa probabilística | 14h19m10s no recorte | É a soma desduplicada dos ciclos terminais registrados. Não deve ser rotulada como tempo exclusivo de processamento do modelo. |
+| Lacunas curtas entre ciclos | 00h45m29s (limite de 5 min) | Não há base para escolher um cenário como mais provável | 01h55m57s (limites de 10/15 min) | É somente uma faixa de tempo de transição potencial; não é estimativa de esforço humano. |
+
+Não há uma estimativa numérica mínima, provável e máxima defensável para horas humanas ou processamento puro do modelo. Apresentar a faixa de 45m29s a 1h55m57s como trabalho humano, ou 14h19m10s como inferência de IA, fabricaria precisão que os dados não oferecem.
+
+### Atividades humanas externas ao Codex
+
+Os registros contêm declarações humanas de validações realizadas fora do Codex, mas não seu tempo de preparação, acompanhamento, análise ou correção. Durações de comandos relatadas são duração de ferramentas, não esforço humano: por exemplo, `clean verify` final em 1min54s (107 testes), validação de 9 integrações em 1min23s e validações históricas de domínio, aplicação e persistência. A validação manual Docker Compose e a execução bem-sucedida do CI GitHub comprovam atividades externas, mas não registram uma duração total atribuível ao responsável. Esses tempos foram excluídos das estimativas acima para evitar dupla contagem e atribuição indevida.
+
 ## Autoria declarada, responsabilidade e validação
 
 Segundo estimativa declarada pelo responsável pelo projeto, **100% do código da aplicação foi produzido por inteligência artificial**. Esse percentual é uma declaração sobre o processo de geração; não foi obtido por ferramenta de proveniência, análise de autoria por linha ou outro mecanismo automatizado.
