@@ -213,7 +213,21 @@ Inspeção do repositório:
     git diff
     git diff --cached
 
-### 8.2. Critérios
+### 8.2. Maven no sandbox
+
+Dentro do sandbox, utilize o repositório Maven local isolado em `.maven-cache/` e o modo offline:
+
+    ./mvnw -o -Dmaven.repo.local="$PWD/.maven-cache" <metas-do-Maven>
+
+O cache foi preparado pelo responsável humano a partir do repositório Maven global com o comando efetivamente executado abaixo:
+
+    mkdir -p .maven-cache && rsync -a --exclude='.locks/' ~/.m2/repository/ .maven-cache/
+
+Os arquivos de lock são excluídos da cópia do repositório global, mas o Maven pode criá-los normalmente dentro do cache isolado durante sua execução. O conteúdo de `.maven-cache/` não deverá ser versionado; o diretório é mantido no `.gitignore`.
+
+Quando uma dependência necessária não estiver disponível no cache, solicite intervenção humana. Não desabilite o sandbox, não amplie permissões e não habilite acesso à internet para contornar indisponibilidades de dependências.
+
+### 8.3. Critérios
 
 Execute as verificações pertinentes à atividade.
 
@@ -229,7 +243,7 @@ Diferencie:
 
 Caso uma verificação esteja indisponível, informe a causa e os impactos.
 
-### 8.3. Restrições de qualidade
+### 8.4. Restrições de qualidade
 
 Não remova testes para permitir a aprovação do build.
 

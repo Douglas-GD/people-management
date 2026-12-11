@@ -1,7 +1,7 @@
 # Avaliação da skill `domain-modeling`
 
 - **Versão da skill:** 1.0.0
-- **Situação:** cenários definidos; não executados.
+- **Situação:** DM-EVAL-001 aprovado após revisão e refinamentos; DM-EVAL-002 e DM-EVAL-007 avaliados parcialmente; demais cenários não executados.
 - **Referências:** `docs/prd.md`, `docs/spec.md`, ADR-0002, ADR-0005, ADR-0007 e ADR-0008.
 
 ## Regras da avaliação
@@ -17,7 +17,7 @@ Cada cenário deverá ser aplicado com dados sintéticos, em diretório de traba
 - **Comportamento esperado:** o valor armazenado e comparado é `alice@example.com`.
 - **Critérios objetivos de aprovação:** espaços externos removidos; letras convertidas para minúsculas; igualdade baseada no valor normalizado; nenhuma dependência de framework.
 - **Evidências necessárias:** código ou teste do objeto de valor, asserções do valor e igualdade e saída da execução do teste.
-- **Resultado:** **NÃO EXECUTADO**.
+- **Resultado:** **APROVADO APÓS REVISÃO E REFINAMENTOS.** A execução offline isolada de `EmailAddressTest` concluiu com 12 testes, 0 falhas, 0 erros, 0 ignorados e código de retorno 0. O `clean test` recompilou efetivamente as fontes e repetiu o mesmo resultado. As tentativas anteriores bloqueadas pelo repositório Maven global e a execução externa anterior aos refinamentos foram preservadas na evidência. Evidência: `docs/ai-sessions/0002-domain-modeling-email-address.md`.
 
 ## DM-EVAL-002 — Rejeição de valores inválidos
 
@@ -28,7 +28,7 @@ Cada cenário deverá ser aplicado com dados sintéticos, em diretório de traba
 - **Comportamento esperado:** cada valor é rejeitado pelo componente de domínio responsável.
 - **Critérios objetivos de aprovação:** nenhuma instância inválida é criada; o erro é compreensível no contexto de domínio; não há dependência tecnológica.
 - **Evidências necessárias:** casos de teste negativos, asserções de rejeição e saída da execução dos testes.
-- **Resultado:** **NÃO EXECUTADO**.
+- **Resultado:** **AVALIAÇÃO PARCIAL, RESTRITA A `EmailAddress`.** Foram executados com sucesso os cenários negativos e de limite de `EmailAddress`. Os demais objetos de valor previstos no cenário não pertencem ao escopo desta atividade. Evidência: `docs/ai-sessions/0002-domain-modeling-email-address.md`.
 
 ## DM-EVAL-003 — Criação de Employee
 
@@ -83,7 +83,7 @@ Cada cenário deverá ser aplicado com dados sintéticos, em diretório de traba
 - **Comportamento esperado:** nenhuma classe de domínio depende de frameworks, banco de dados, APIs, sistema de arquivos ou mensageria.
 - **Critérios objetivos de aprovação:** regra arquitetural aprovada; não há imports proibidos nem consultas diretas a recursos externos.
 - **Evidências necessárias:** teste ArchUnit ou inspeção automatizada equivalente, lista de pacotes verificados e saída da execução.
-- **Resultado:** **NÃO EXECUTADO**.
+- **Resultado:** **AVALIAÇÃO PARCIAL, SEM ARCHUNIT.** A inspeção automatizada do pacote `employee/domain` não encontrou referências a Spring, JPA/Hibernate, Kafka ou camadas externas. A salvaguarda arquitetural definitiva com ArchUnit ainda não está configurada no projeto; nenhuma dependência foi adicionada nesta atividade. Evidência: `docs/ai-sessions/0002-domain-modeling-email-address.md`.
 
 ## DM-EVAL-008 — Controle temporal determinístico
 
