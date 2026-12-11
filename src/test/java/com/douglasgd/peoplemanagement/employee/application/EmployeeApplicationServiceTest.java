@@ -22,6 +22,7 @@ import com.douglasgd.peoplemanagement.shared.application.exception.InvalidRefere
 import com.douglasgd.peoplemanagement.shared.application.exception.ResourceNotFoundException;
 import com.douglasgd.peoplemanagement.shared.application.CountingTransactionRunner;
 import com.douglasgd.peoplemanagement.shared.application.ImmediateTransactionRunner;
+import com.douglasgd.peoplemanagement.shared.application.port.out.CorrelationIdProvider;
 import com.douglasgd.peoplemanagement.shared.application.port.out.CurrentTimeProvider;
 import com.douglasgd.peoplemanagement.shared.application.port.out.TransactionRunner;
 import com.douglasgd.peoplemanagement.shared.application.port.out.UuidGenerator;
@@ -41,6 +42,8 @@ class EmployeeApplicationServiceTest {
     private static final TransactionRunner TRANSACTION_RUNNER = new ImmediateTransactionRunner();
     private static final CurrentTimeProvider TIME_PROVIDER = () -> NOW;
     private static final UuidGenerator UUID_GENERATOR = () -> UUID.fromString("00000000-0000-0000-0000-000000000001");
+    private static final CorrelationIdProvider CORRELATION_ID_PROVIDER =
+            () -> UUID.fromString("00000000-0000-0000-0000-000000000002");
 
     @Test
     void shouldCreateEmployeePersistItAndStoreItsEventInOutbox() {
@@ -54,6 +57,7 @@ class EmployeeApplicationServiceTest {
         assertEquals("alice@example.com", result.email());
         assertEquals(1, persistence.savedEmployees.size());
         assertEquals(1, outbox.storedEvents.size());
+        assertEquals(CORRELATION_ID_PROVIDER.next(), outbox.correlationIds.getFirst());
     }
 
     @Test
@@ -102,7 +106,7 @@ class EmployeeApplicationServiceTest {
         CountingTransactionRunner transactionRunner = new CountingTransactionRunner();
         CreateEmployeeService service = new CreateEmployeeService(
                 persistence, id -> true, id -> true, outbox, new EmployeeRegistrationPolicy(), UUID_GENERATOR,
-                TIME_PROVIDER, transactionRunner);
+                TIME_PROVIDER, CORRELATION_ID_PROVIDER, transactionRunner);
 
         service.execute(new CreateEmployeeCommand(
                 "Alice", "alice@example.com", new DepartmentId(UUID.randomUUID()), new PositionId(UUID.randomUUID())));
@@ -117,7 +121,7 @@ class EmployeeApplicationServiceTest {
         CountingTransactionRunner transactionRunner = new CountingTransactionRunner();
         DeactivateEmployeeService service = new DeactivateEmployeeService(
                 new RecordingEmployeePersistencePort(true, Optional.of(employee)), new RecordingOutboxPort(), TIME_PROVIDER,
-                transactionRunner);
+                CORRELATION_ID_PROVIDER, transactionRunner);
 
         service.execute(new DeactivateEmployeeCommand(employee.id()));
 
@@ -130,7 +134,8 @@ class EmployeeApplicationServiceTest {
         employee.pullDomainEvents();
         RecordingEmployeePersistencePort persistence = new RecordingEmployeePersistencePort(true, Optional.of(employee));
         RecordingOutboxPort outbox = new RecordingOutboxPort();
-        DeactivateEmployeeService service = new DeactivateEmployeeService(persistence, outbox, TIME_PROVIDER, TRANSACTION_RUNNER);
+        DeactivateEmployeeService service = new DeactivateEmployeeService(
+                persistence, outbox, TIME_PROVIDER, CORRELATION_ID_PROVIDER, TRANSACTION_RUNNER);
 
         service.execute(new DeactivateEmployeeCommand(employee.id()));
 
@@ -147,7 +152,8 @@ class EmployeeApplicationServiceTest {
         employee.pullDomainEvents();
         RecordingEmployeePersistencePort persistence = new RecordingEmployeePersistencePort(true, Optional.of(employee));
         RecordingOutboxPort outbox = new RecordingOutboxPort();
-        DeactivateEmployeeService service = new DeactivateEmployeeService(persistence, outbox, TIME_PROVIDER, TRANSACTION_RUNNER);
+        DeactivateEmployeeService service = new DeactivateEmployeeService(
+                persistence, outbox, TIME_PROVIDER, CORRELATION_ID_PROVIDER, TRANSACTION_RUNNER);
 
         service.execute(new DeactivateEmployeeCommand(employee.id()));
 
@@ -159,7 +165,7 @@ class EmployeeApplicationServiceTest {
     void shouldDistinguishMissingEmployeeAsDirectResourceNotFound() {
         DeactivateEmployeeService service = new DeactivateEmployeeService(
                 new RecordingEmployeePersistencePort(true, Optional.empty()), new RecordingOutboxPort(), TIME_PROVIDER,
-                TRANSACTION_RUNNER);
+                CORRELATION_ID_PROVIDER, TRANSACTION_RUNNER);
 
         assertThrows(ResourceNotFoundException.class,
                 () -> service.execute(new DeactivateEmployeeCommand(new EmployeeId(UUID.randomUUID()))));
@@ -172,7 +178,7 @@ class EmployeeApplicationServiceTest {
             PositionLookupPort positionLookupPort) {
         return new CreateEmployeeService(
                 persistence, departmentLookupPort, positionLookupPort, outbox, new EmployeeRegistrationPolicy(),
-                UUID_GENERATOR, TIME_PROVIDER, TRANSACTION_RUNNER);
+                UUID_GENERATOR, TIME_PROVIDER, CORRELATION_ID_PROVIDER, TRANSACTION_RUNNER);
     }
 
     private static Employee employee() {
@@ -209,10 +215,12 @@ class EmployeeApplicationServiceTest {
 
     private static final class RecordingOutboxPort implements EmployeeOutboxPort {
         private final List<EmployeeDomainEvent> storedEvents = new ArrayList<>();
+        private final List<UUID> correlationIds = new ArrayList<>();
 
         @Override
-        public void store(List<EmployeeDomainEvent> events) {
+        public void store(List<EmployeeDomainEvent> events, UUID correlationId) {
             storedEvents.addAll(events);
+            correlationIds.add(correlationId);
         }
     }
 }

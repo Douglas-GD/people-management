@@ -6,6 +6,9 @@ import com.tngtech.archunit.core.importer.ImportOption;
 import com.tngtech.archunit.junit.AnalyzeClasses;
 import com.tngtech.archunit.junit.ArchTest;
 import com.tngtech.archunit.lang.ArchRule;
+import jakarta.persistence.Entity;
+
+import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;
 
 @AnalyzeClasses(
         packages = "com.douglasgd.peoplemanagement",
@@ -51,4 +54,22 @@ class DomainArchitectureTest {
             .that().resideInAPackage(APPLICATION_PACKAGE)
             .should().dependOnClassesThat().resideInAnyPackage(
                     "org.springframework..", "jakarta.persistence..", "org.hibernate..", "org.apache.kafka..");
+
+    @ArchTest
+    static final ArchRule jpaEntitiesShouldRemainInInfrastructure = noClasses()
+            .that().areAnnotatedWith(Entity.class)
+            .should().resideOutsideOfPackage("..infrastructure..");
+
+    @ArchTest
+    static final ArchRule modulesShouldBeFreeOfCycles = slices()
+            .matching("com.douglasgd.peoplemanagement.(*)..")
+            .should().beFreeOfCycles();
+
+    @ArchTest
+    static final ArchRule coreModulesShouldNotDependOnOtherModulesInfrastructure = noClasses()
+            .that().resideInAnyPackage(
+                    "..department.domain..", "..department.application..", "..employee.domain..", "..employee.application..",
+                    "..position.domain..", "..position.application..")
+            .should().dependOnClassesThat().resideInAnyPackage(
+                    "..department.infrastructure..", "..employee.infrastructure..", "..position.infrastructure..");
 }

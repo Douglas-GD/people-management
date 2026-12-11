@@ -15,6 +15,7 @@ import com.douglasgd.peoplemanagement.employee.domain.valueobject.EmployeeName;
 import com.douglasgd.peoplemanagement.shared.application.exception.BusinessConflictException;
 import com.douglasgd.peoplemanagement.shared.application.exception.InvalidReferenceException;
 import com.douglasgd.peoplemanagement.shared.application.port.out.CurrentTimeProvider;
+import com.douglasgd.peoplemanagement.shared.application.port.out.CorrelationIdProvider;
 import com.douglasgd.peoplemanagement.shared.application.port.out.TransactionRunner;
 import com.douglasgd.peoplemanagement.shared.application.port.out.UuidGenerator;
 import com.douglasgd.peoplemanagement.shared.domain.valueobject.EmployeeId;
@@ -30,6 +31,7 @@ public final class CreateEmployeeService implements CreateEmployeeUseCase {
     private final EmployeeRegistrationPolicy registrationPolicy;
     private final UuidGenerator uuidGenerator;
     private final CurrentTimeProvider currentTimeProvider;
+    private final CorrelationIdProvider correlationIdProvider;
     private final TransactionRunner transactionRunner;
 
     public CreateEmployeeService(
@@ -40,6 +42,7 @@ public final class CreateEmployeeService implements CreateEmployeeUseCase {
             EmployeeRegistrationPolicy registrationPolicy,
             UuidGenerator uuidGenerator,
             CurrentTimeProvider currentTimeProvider,
+            CorrelationIdProvider correlationIdProvider,
             TransactionRunner transactionRunner) {
         this.employeePersistencePort = employeePersistencePort;
         this.departmentLookupPort = departmentLookupPort;
@@ -48,6 +51,7 @@ public final class CreateEmployeeService implements CreateEmployeeUseCase {
         this.registrationPolicy = registrationPolicy;
         this.uuidGenerator = uuidGenerator;
         this.currentTimeProvider = currentTimeProvider;
+        this.correlationIdProvider = correlationIdProvider;
         this.transactionRunner = transactionRunner;
     }
 
@@ -66,7 +70,7 @@ public final class CreateEmployeeService implements CreateEmployeeUseCase {
                     currentTimeProvider.now());
             employeePersistencePort.save(employee);
             List<EmployeeDomainEvent> events = employee.pullDomainEvents();
-            employeeOutboxPort.store(events);
+            employeeOutboxPort.store(events, correlationIdProvider.next());
             return EmployeeResult.from(employee);
         });
     }

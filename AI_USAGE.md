@@ -202,12 +202,12 @@ A estratégia inicial prevê as seguintes skills:
 |---|---|---|---|
 | domain-modeling | 1.0.0 | 1.1.0 | 1.0.0 utilizada e parcialmente avaliada; 1.1.0 utilizada na camada de domínio completa, com testes unitários aprovados. |
 | application-use-case | 1.0.0 | 1.0.0 | Utilizada e revisada na camada de aplicação; comandos, consultas, portas e fronteira transacional coordenados sem framework. |
-| persistence-and-migrations | 1.0.0 | 1.0.0 | Criada; não utilizada nem avaliada |
+| persistence-and-migrations | 1.0.0 | 1.0.0 | Utilizada para migrations, adaptadores JPA, Outbox transacional e composição de infraestrutura; integração PostgreSQL preparada, mas não executada no sandbox. |
 | rest-api | 1.0.0 | 1.0.0 | Criada; não utilizada nem avaliada |
-| messaging-and-outbox | 1.0.0 | 1.0.0 | Criada; não utilizada nem avaliada |
+| messaging-and-outbox | 1.0.0 | 1.0.0 | Utilizada na correção do envelope persistido da Outbox; publicação, consumo e recuperação permanecem fora do escopo. |
 | audit-history | 1.0.0 | 1.0.0 | Criada; não utilizada nem avaliada |
-| automated-testing | 1.0.0 | 1.0.0 | Utilizada nos testes unitários e arquiteturais das camadas de domínio e aplicação; não avaliada separadamente. |
-| engineering-review | 1.0.0 | 1.0.0 | Utilizada nas revisões independentes das camadas de domínio e aplicação; achados registrados. |
+| automated-testing | 1.0.0 | 1.0.0 | Utilizada nos testes unitários, arquiteturais, na preparação dos testes de integração PostgreSQL e na verificação de contexto da serialização da Outbox; não avaliada separadamente. |
+| engineering-review | 1.0.0 | 1.0.0 | Utilizada nas revisões independentes das camadas de domínio, aplicação e da compatibilidade Jackson da Outbox; achados registrados. |
 
 Para cada evolução serão registrados:
 
@@ -295,6 +295,42 @@ Com aprovação humana prévia, `application-use-case` 1.0.0 orientou a criaçã
 Com autorização prévia, `application-use-case` 1.0.0 incluiu o desempate por `id` no `PageRequest` e formalizou a responsabilidade da porta de consulta. `automated-testing` 1.0.0 acrescentou as três regras ArchUnit, cenários para referência de cargo inexistente e a comprovação de que os quatro comandos de escrita usam `TransactionRunner`. A execução offline dirigida foi aprovada com 26 testes, zero falhas, zero erros e zero ignorados. O teste de contexto dependente de Docker não foi reexecutado, conforme escopo aprovado. A evidência está em `docs/ai-sessions/0010-application-layer-review.md`.
 
 Posteriormente, o responsável executou externamente a verificação completa, com `BUILD SUCCESS`, 76 testes aprovados, zero falhas, zero erros, zero ignorados e duração de 41,671 segundos. Essa evidência humana valida a camada de aplicação e suas salvaguardas após as correções.
+
+### 5.12. Implementação de persistência, migrations e Outbox
+
+Com aprovação humana prévia, `persistence-and-migrations` 1.0.0 orientou a criação das migrations Flyway V1 a V7, as entidades e os adaptadores JPA de Department, Position, Employee e Outbox, além da composição de infraestrutura com `TransactionRunner`. O banco passa a ser a fonte de verdade para unicidade case-insensitive de Department e Email, unicidade exata de título e nível de Position, referências de Employee, verificações temporais, estado da Outbox e versão otimista. As entidades JPA permanecem em infraestrutura; os agregados são reconstituídos explicitamente, sem eventos novos.
+
+Para Employee, o adaptador persiste e executa `flush` antes de registrar a Outbox. O `eventId` é o UUID persistido da linha de Outbox e, portanto, será preservado em tentativas futuras de publicação; o `aggregateVersion` é obtido da entidade após o flush; e `CorrelationIdProvider` entrega um UUID compartilhado pelos eventos da mesma execução de escrita. `TransactionRunner` usa a transação da infraestrutura, de modo que falhas após a gravação da Outbox revertem conjuntamente o agregado e o evento. Não foram implementados publicador Kafka, consumidor de auditoria ou controllers. As tabelas de auditoria foram criadas, mas a emissão e o processamento assíncrono de eventos de auditoria permanecem para a atividade especializada.
+
+`automated-testing` 1.0.0 acrescentou testes de integração com PostgreSQL/Testcontainers para migrations, constraints, Outbox, rollback conjunto, idempotência, consultas e lock otimista, além de ARCH-008, ARCH-009 e ARCH-010. Os testes foram compilados, mas não executados por dependerem de Docker, conforme a instrução aprovada. A execução offline direcionada compilou 78 fontes principais e 23 de teste e foi aprovada com 29 testes, zero falhas, zero erros e zero ignorados. A primeira compilação revelou que Jackson não está disponível no classpath de produção; o payload JSON dos dois eventos obrigatórios foi então serializado explicitamente, sem adicionar dependência ou modificar o ambiente. A evidência está em `docs/ai-sessions/0011-persistence-and-migrations.md`.
+
+### 5.13. Correção da integração PostgreSQL e revisão da Outbox
+
+O responsável informou a validação humana externa com 87 testes e uma falha em `PersistenceIntegrationTest.shouldEnforceEmailUniquenessAndReferencesInPostgreSql`. A revisão independente com `engineering-review` 1.0.0 confirmou que a falha não era uma violação de constraint: o `JdbcTemplate` tentou enviar `Instant` sem tipo JDBC inferível pelo driver PostgreSQL 18 e recebeu `BadSqlGrammarException` antes de a instrução alcançar o banco. `automated-testing` 1.0.0 corrigiu o dado de teste para `Timestamp`, preservando a asserção obrigatória de `DataIntegrityViolationException`.
+
+A mesma revisão identificou que a Outbox não preservava `source`, `occurredAt` e `causationId`, embora sejam campos mandatórios do envelope ADR-0004. `persistence-and-migrations` 1.0.0 criou a migration imutável V7, preencheu com segurança as colunas para registros existentes e passou a gravar o envelope completo em JSONB. O payload agora contém `eventId`, `eventType`, `eventVersion`, `source`, `aggregateType`, `aggregateId`, `aggregateVersion`, `occurredAt`, `correlationId`, `causationId` e o payload específico do evento. O UUID da linha de Outbox é o mesmo `eventId` serializado; não há publicador implementado que possa alterá-lo em novas tentativas.
+
+A compilação e os 29 testes sem Docker foram aprovados após a correção. A reexecução dos testes PostgreSQL/Testcontainers permanece pendente de validação humana externa, pois Docker não foi acionado no sandbox. A evidência está em `docs/ai-sessions/0012-persistence-integration-correction.md`.
+
+### 5.14. Correção da serialização do envelope da Outbox
+
+O responsável informou que a validação externa falhou com SQLState `22P02`: o JSONB da Outbox continha marcadores `%s` não substituídos. A causa foi a precedência entre concatenação de strings e `.formatted(...)`: apenas o último fragmento do JSON manual era formatado. `persistence-and-migrations` 1.0.0 e `messaging-and-outbox` 1.0.0 substituíram a concatenação pelo `ObjectMapper` de `com.fasterxml.jackson.core:jackson-databind`, com versão gerenciada pelo Spring Boot. O envelope passou a ser um modelo tipado e inclui todos os campos mandatórios do ADR-0004, com `eventId` idêntico ao UUID persistido na Outbox.
+
+`automated-testing` 1.0.0 criou testes unitários sem Docker para os dois eventos obrigatórios. Eles desserializam o JSON gerado e conferem `eventId`, `eventType`, `eventVersion`, `source`, `aggregateType`, `aggregateId`, `aggregateVersion`, `occurredAt`, `correlationId`, `causationId` e cada campo do payload. Um teste adicional assegura que `PersistenceExceptionMapper` propaga falha de serialização sem convertê-la em conflito de negócio. A execução direcionada foi aprovada com 32 testes, zero falhas, zero erros e zero ignorados; os testes PostgreSQL continuam pendentes de execução humana externa.
+
+**Lição aprendida:** contratos de mensagens não devem ser serializados por interpolação manual. Sempre que o payload tiver estrutura ou metadados obrigatórios, a implementação deve usar serializador compatível e os testes devem desserializar a saída para validar o contrato completo, não apenas procurar trechos de texto. A evidência está em `docs/ai-sessions/0013-outbox-serialization-correction.md`.
+
+### 5.15. Correção da injeção Jackson da Outbox
+
+O responsável informou que a validação externa não inicializou o contexto Spring porque `EmployeeOutboxEnvelopeSerializer` solicitava `com.fasterxml.jackson.databind.ObjectMapper`, para o qual não havia bean. A revisão com `engineering-review` 1.0.0 confirmou que o Spring Boot 4.1.3 utilizado pelo projeto configura Jackson 3 (`tools.jackson`): `JacksonAutoConfiguration` fornece `tools.jackson.databind.json.JsonMapper`. A dependência direta de Jackson 2, introduzida na correção anterior, não alterava esse contrato de injeção e manteve dois mapeadores no classpath sem necessidade para a Outbox.
+
+A dependência direta `com.fasterxml.jackson.core:jackson-databind` foi removida. Produção e testes do serializador passaram a usar `JsonMapper` de Jackson 3; não há referência da aplicação a `com.fasterxml.jackson.databind`. As dependências transitivas preexistentes que usam artefatos Jackson 2 não são usadas nem injetadas pela Outbox. `automated-testing` 1.0.0 acrescentou `OutboxSerializationContextTest`, que inicia `JacksonAutoConfiguration` real do Boot e registra o serializador de produção sem Docker, verificando a injeção do `JsonMapper` configurado pelo framework.
+
+A execução offline direcionada foi aprovada com 33 testes, zero falhas, zero erros e zero ignorados. Ela inclui o novo teste de contexto, os testes do envelope ADR-0004, a classificação de exceções, os casos de uso e as salvaguardas arquiteturais. Os testes que requerem PostgreSQL/Testcontainers não foram executados no sandbox, conforme instrução. A evidência está em `docs/ai-sessions/0014-jackson3-context-correction.md`.
+
+Posteriormente, o responsável executou externamente a validação completa, com `BUILD SUCCESS`, 91 testes aprovados, zero falhas, zero erros, zero ignorados e duração de 50,920 segundos. Essa evidência valida a persistência PostgreSQL, a Outbox transacional e a correção de compatibilidade Jackson após as alterações registradas nesta sessão.
+
+**Lição aprendida:** ao migrar ou trabalhar com uma plataforma que fornece Jackson 3, a injeção deve usar o tipo e a auto-configuração efetivamente disponibilizados pela plataforma. Uma dependência de Jackson 2 pode permitir a compilação, mas não cria um bean Jackson 2 nem substitui o `JsonMapper` de produção.
 
 ## 6. Prompts e skills
 
@@ -449,7 +485,7 @@ Novas atividades serão adicionadas durante o desenvolvimento.
 | Total de intervenções registradas | 8 |
 | Atividades registradas com agente livre após o planejamento inicial | 1 |
 | Versão do Codex CLI registrada | 0.175.0 |
-| Skills próprias utilizadas | 4 |
+| Skills próprias utilizadas | 6 |
 | Conexões HTTP externas estabelecidas no teste de rede | 0 |
 | Revisões independentes da evidência de ambiente registradas | 1 |
 | Skills nativas utilizadas | 1 |
@@ -498,6 +534,11 @@ Estas reflexões são preliminares e deverão ser complementadas com as experiê
 | 2026-12-10 | Correção dos achados da revisão de domínio | Eventos restringidos e ARCH-001 a ARCH-004 implementadas; validação externa aprovada com 54 testes |
 | 2026-12-10 | Camada de aplicação | `application-use-case` 1.0.0 e `automated-testing` 1.0.0 utilizados; 14 testes direcionados aprovados; suíte completa bloqueada somente pelo Docker indisponível no sandbox |
 | 2026-12-10 | Revisão da camada de aplicação | `engineering-review`, `application-use-case` e `automated-testing` utilizados; desempate de ordenação e ARCH-005, ARCH-006, ARCH-011 corrigidos; 26 testes direcionados aprovados |
+| 2026-12-10 | Persistência, migrations e Outbox | `persistence-and-migrations` 1.0.0 e `automated-testing` 1.0.0 utilizados; migrations V1–V6, adaptadores JPA e Outbox transacional implementados; 29 testes sem Docker aprovados; integração PostgreSQL compilada e não executada por instrução |
+| 2026-12-10 | Correção da integração PostgreSQL e Outbox | `engineering-review`, `persistence-and-migrations` e `automated-testing` utilizados; binding JDBC de Instant corrigido sem enfraquecer teste; migration V7 completa envelope ADR-0004; 29 testes sem Docker aprovados |
+| 2026-12-10 | Correção da serialização da Outbox | `persistence-and-migrations`, `messaging-and-outbox` e `automated-testing` utilizados; JSON manual substituído por Jackson, contrato ADR-0004 testado por desserialização; 32 testes sem Docker aprovados |
+| 2026-12-10 | Correção da injeção Jackson da Outbox | `engineering-review` e `automated-testing` utilizados; dependência direta Jackson 2 removida, serializador alinhado ao `JsonMapper` Jackson 3 do Spring Boot 4.1.3 e contexto de produção isolado aprovado; 33 testes sem Docker aprovados |
+| 2026-12-10 | Validação externa da persistência | Responsável executou `clean verify` externamente: 91 testes aprovados, sem falhas, erros ou ignorados, em 50,920 segundos |
 
 
 # Registro de engenharia — avaliação comparativa de `domain-modeling`
