@@ -202,10 +202,10 @@ A estratégia inicial prevê as seguintes skills:
 |---|---|---|---|
 | domain-modeling | 1.0.0 | 1.1.0 | 1.0.0 utilizada e parcialmente avaliada; 1.1.0 utilizada na camada de domínio completa, com testes unitários aprovados. |
 | application-use-case | 1.0.0 | 1.0.0 | Utilizada e revisada na camada de aplicação; comandos, consultas, portas e fronteira transacional coordenados sem framework. |
-| persistence-and-migrations | 1.0.0 | 1.0.0 | Utilizada para migrations, adaptadores JPA, Outbox transacional e composição de infraestrutura; integração PostgreSQL preparada, mas não executada no sandbox. |
+| persistence-and-migrations | 1.0.0 | 1.0.0 | Utilizada para migrations, adaptadores JPA, Outbox transacional, controle persistente de consumidores e snapshots auditáveis; integrações PostgreSQL/Kafka preparadas, mas não executadas no sandbox. |
 | rest-api | 1.0.0 | 1.0.0 | Criada; não utilizada nem avaliada |
-| messaging-and-outbox | 1.0.0 | 1.0.0 | Utilizada na correção do envelope persistido da Outbox; publicação, consumo e recuperação permanecem fora do escopo. |
-| audit-history | 1.0.0 | 1.0.0 | Criada; não utilizada nem avaliada |
+| messaging-and-outbox | 1.0.0 | 1.0.0 | Utilizada na correção do envelope e na implementação do publicador, consumidores, recuperação, retentativas e DLT. |
+| audit-history | 1.0.0 | 1.0.0 | Utilizada na implementação de snapshots transacionais e persistência assíncrona, imutável e idempotente das quatro tabelas históricas. |
 | automated-testing | 1.0.0 | 1.0.0 | Utilizada nos testes unitários, arquiteturais, na preparação dos testes de integração PostgreSQL e na verificação de contexto da serialização da Outbox; não avaliada separadamente. |
 | engineering-review | 1.0.0 | 1.0.0 | Utilizada nas revisões independentes das camadas de domínio, aplicação e da compatibilidade Jackson da Outbox; achados registrados. |
 
@@ -331,6 +331,30 @@ A execução offline direcionada foi aprovada com 33 testes, zero falhas, zero e
 Posteriormente, o responsável executou externamente a validação completa, com `BUILD SUCCESS`, 91 testes aprovados, zero falhas, zero erros, zero ignorados e duração de 50,920 segundos. Essa evidência valida a persistência PostgreSQL, a Outbox transacional e a correção de compatibilidade Jackson após as alterações registradas nesta sessão.
 
 **Lição aprendida:** ao migrar ou trabalhar com uma plataforma que fornece Jackson 3, a injeção deve usar o tipo e a auto-configuração efetivamente disponibilizados pela plataforma. Uma dependência de Jackson 2 pode permitir a compilação, mas não cria um bean Jackson 2 nem substitui o `JsonMapper` de produção.
+
+### 5.16. Mensageria, Outbox e auditoria assíncrona
+
+Com aprovação humana, `messaging-and-outbox`, `audit-history`, `persistence-and-migrations`, `automated-testing` e `engineering-review` 1.0.0 orientaram a implementação do publicador assíncrono e dos consumidores Kafka. A Outbox reserva eventos em transação curta, com token e expiração; a publicação ocorre fora da transação e só marca `PUBLISHED` após a confirmação do broker e com o mesmo token de reserva. Eventos posteriores aguardam versões anteriores ainda não publicadas do mesmo agregado e tópico. Reservas expiradas são recuperadas e falhas recebem backoff configurável sem descarte automático.
+
+Foram incluídos envelopes Jackson 3 para `RecordChangedEvent`, snapshots após `flush` para Department, Position e Employee, persistência de `employee_events` pelo consumidor de histórico e geração transacional da auditoria desse registro. Os consumidores persistem `(consumer_group, event_id)` na mesma transação dos efeitos, confirmando a mensagem somente após o commit. As tabelas de auditoria, Outbox e `processed_events` não geram eventos de auditoria. Logs estruturados usam somente identificadores e métricas cobrem publicação, falha e recuperação, sem snapshots ou dados pessoais.
+
+A revisão independente durante a implementação identificou uma violação de ARCH-010: os módulos `employee`, `audit` e `messaging` formavam ciclo por compartilharem a entidade Outbox e o controle de processamento. A correção moveu esses mecanismos técnicos para `shared.infrastructure`; o teste ArchUnit voltou a aprovar. A evidência está em `docs/ai-sessions/0015-messaging-and-audit.md`.
+
+A execução offline sem Docker foi aprovada com 36 testes, zero falhas, zero erros e zero ignorados. A compilação de todos os 30 testes, incluindo `MessagingAuditIntegrationTest` com PostgreSQL 18 e Kafka `apache/kafka:4.2.2`, também foi aprovada. As integrações dependentes de Docker não foram executadas no sandbox e permanecem pendentes de validação humana externa.
+
+### 5.17. Correção das falhas externas de mensageria e auditoria
+
+O responsável informou a execução externa de 95 testes em 7min03s, com uma falha, dois erros e encerramento forçado da JVM pelo Surefire após 30 segundos. Os relatórios completos foram revisados com `engineering-review`, `automated-testing`, `persistence-and-migrations`, `messaging-and-outbox` e `audit-history` 1.0.0.
+
+As duas falhas de `PersistenceIntegrationTest` não eram falhas da persistência: os testes antigos contavam indistintamente os registros dos tópicos de negócio e de auditoria. Com a inclusão correta de `RecordChangedEvent`, a criação do colaborador passou a produzir dois registros na Outbox do agregado e a primeira inativação adiciona um evento de negócio e um de auditoria. As consultas agora separam os tópicos e preservam asserções positivas para ambos, incluindo a ausência de novos registros na inativação idempotente.
+
+Em `MessagingAuditIntegrationTest`, os três grupos consumidores entraram em retentativa porque os caminhos comuns com `JdbcTemplate` passavam `Instant` sem tipo JDBC inferível pelo PostgreSQL 18: `processed_events` afeta todos os grupos e a persistência das tabelas `_log` repetia o mesmo problema. Os parâmetros temporais foram convertidos para `Timestamp`, com testes unitários sem Docker que capturam os argumentos enviados ao JDBC. Os DLTs também não estavam declarados no broker Testcontainers, como mostram as mensagens `UNKNOWN_TOPIC_OR_PARTITION`. A configuração exclusiva de teste passou a declarar os quatro tópicos do ADR-0004, incluindo ambos os DLTs. Não houve criação automática de tópicos em produção. A confirmação manual foi removida como simplificação segura: cada listener conclui somente depois do commit de `TransactionTemplate`, permitindo que o container confirme a mensagem em seguida.
+
+O dump do Surefire mostrou a thread `scheduling-1` bloqueada em `KafkaProducer.waitOnMetadata` durante `TransactionalOutboxPublisher.publish`, enquanto o broker era finalizado. Foi configurado `spring.kafka.producer.properties.max.block.ms=5000`; assim, a indisponibilidade é convertida em falha recuperável da Outbox em prazo limitado, sem aumentar timeouts de teste ou de shutdown.
+
+Os testes unitários relacionados, sem Docker, foram executados com `KafkaTestcontainersConfigurationTest`, `OutboxPropertiesTest`, `AuditOutboxEnvelopeSerializerTest`, `AuditHistoryConsumerTest`, `EmployeeOutboxEnvelopeSerializerTest`, `OutboxSerializationContextTest` e `ProcessedEventStoreTest`: 9 testes aprovados, zero falhas, zero erros, zero ignorados, `BUILD SUCCESS`, em 8,473 segundos. A primeira tentativa apresentou erro de importação no novo teste; a seguinte foi bloqueada pela impossibilidade de o Mockito anexar seu agente na JVM do sandbox. Os dublês locais substituíram Mockito, sem modificar a JVM ou o ambiente. As integrações PostgreSQL/Kafka não foram executadas no sandbox por instrução; a evidência detalhada foi atualizada em `docs/ai-sessions/0015-messaging-and-audit.md`.
+
+O responsável então validou externamente os testes de integração afetados: `BUILD SUCCESS`, 9 testes aprovados, zero falhas, zero erros e zero ignorados, em 1min23s. Em seguida, os testes exclusivamente de persistência receberam `people-management.messaging.enabled=false`, que desabilita consumidores, tratamento de falhas Kafka e o agendamento do publicador, preservando a gravação transacional na Outbox. `MessagingAuditIntegrationTest` declara explicitamente `people-management.messaging.enabled=true`. O `LoggingProducerListener` fornecido ao `KafkaTemplate` foi configurado com `includeContents=false`, evitando a exposição de payloads em falhas de publicação. Os mesmos 9 testes sem Docker foram reexecutados após esses ajustes e aprovados em 8,824 segundos.
 
 ## 6. Prompts e skills
 
@@ -539,6 +563,9 @@ Estas reflexões são preliminares e deverão ser complementadas com as experiê
 | 2026-12-10 | Correção da serialização da Outbox | `persistence-and-migrations`, `messaging-and-outbox` e `automated-testing` utilizados; JSON manual substituído por Jackson, contrato ADR-0004 testado por desserialização; 32 testes sem Docker aprovados |
 | 2026-12-10 | Correção da injeção Jackson da Outbox | `engineering-review` e `automated-testing` utilizados; dependência direta Jackson 2 removida, serializador alinhado ao `JsonMapper` Jackson 3 do Spring Boot 4.1.3 e contexto de produção isolado aprovado; 33 testes sem Docker aprovados |
 | 2026-12-10 | Validação externa da persistência | Responsável executou `clean verify` externamente: 91 testes aprovados, sem falhas, erros ou ignorados, em 50,920 segundos |
+| 2026-12-10 | Mensageria e auditoria assíncrona | Cinco skills utilizadas; publicação Outbox, consumidores idempotentes, snapshots e DLT implementados; ciclo modular identificado pela revisão e corrigido; 36 testes sem Docker aprovados |
+| 2026-12-11 | Correção da validação externa de mensageria | Relatórios de 95 testes revisados; contagens separadas por tópico, bindings JDBC temporais corrigidos, confirmação Kafka após commit, tópicos Testcontainers declarados e bloqueio de metadados do produtor limitado; 9 testes sem Docker aprovados |
+| 2026-12-11 | Validação externa e isolamento de testes de mensageria | Responsável validou 9 testes de integração em 1min23s; Kafka isolado dos testes de persistência, mantido habilitado nos testes de mensageria e listener de produção configurado para não registrar payloads |
 
 
 # Registro de engenharia — avaliação comparativa de `domain-modeling`

@@ -53,4 +53,11 @@ public class DepartmentJpaEntity {
         return Department.reconstitute(
                 new DepartmentId(id), new DepartmentName(name), new CostCenterCode(costCenterCode), createdAt, updatedAt);
     }
+
+    public UUID id() { return id; }
+    public String name() { return name; }
+    public String costCenterCode() { return costCenterCode; }
+    public Instant createdAt() { return createdAt; }
+    public Instant updatedAt() { return updatedAt; }
+    public long version() { return version; }
 }

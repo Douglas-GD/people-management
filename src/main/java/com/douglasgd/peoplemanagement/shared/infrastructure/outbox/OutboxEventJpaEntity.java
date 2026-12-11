@@ -1,4 +1,4 @@
-package com.douglasgd.peoplemanagement.employee.infrastructure.persistence;
+package com.douglasgd.peoplemanagement.shared.infrastructure.outbox;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -107,6 +107,28 @@ public class OutboxEventJpaEntity {
         updatedAt = occurredAt;
     }
 
+    public OutboxEventJpaEntity(
+            UUID id, String aggregateType, UUID aggregateId, long aggregateVersion, String eventType,
+            String source, String topic, String messageKey, String payload, UUID correlationId, Instant occurredAt) {
+        this.id = id;
+        this.aggregateType = aggregateType;
+        this.aggregateId = aggregateId;
+        this.aggregateVersion = aggregateVersion;
+        this.eventType = eventType;
+        eventVersion = 1;
+        this.source = source;
+        this.topic = topic;
+        this.messageKey = messageKey;
+        this.payload = payload;
+        status = "PENDING";
+        attempts = 0;
+        nextAttemptAt = occurredAt;
+        this.correlationId = correlationId;
+        this.occurredAt = occurredAt;
+        createdAt = occurredAt;
+        updatedAt = occurredAt;
+    }
+
     public UUID id() {
         return id;
     }
@@ -137,5 +159,18 @@ public class OutboxEventJpaEntity {
 
     public String status() {
         return status;
+    }
+
+    public String aggregateType() { return aggregateType; }
+    public String topic() { return topic; }
+    public String messageKey() { return messageKey; }
+    public int attempts() { return attempts; }
+    public UUID processingToken() { return processingToken; }
+
+    public void reserve(UUID token, Instant now) {
+        status = "PROCESSING";
+        processingToken = token;
+        processingStartedAt = now;
+        updatedAt = now;
     }
 }

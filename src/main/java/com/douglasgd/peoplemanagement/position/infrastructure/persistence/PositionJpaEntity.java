@@ -55,4 +55,11 @@ public class PositionJpaEntity {
     public Position toDomain() {
         return Position.reconstitute(new PositionId(id), new PositionTitle(title), level, createdAt, updatedAt);
     }
+
+    public UUID id() { return id; }
+    public String title() { return title; }
+    public PositionLevel level() { return level; }
+    public Instant createdAt() { return createdAt; }
+    public Instant updatedAt() { return updatedAt; }
+    public long version() { return version; }
 }

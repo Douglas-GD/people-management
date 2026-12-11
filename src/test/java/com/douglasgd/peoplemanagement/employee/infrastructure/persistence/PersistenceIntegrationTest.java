@@ -43,7 +43,7 @@ import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.dao.DataIntegrityViolationException;
 
 @Import({TestcontainersConfiguration.class, PersistenceIntegrationTest.OutboxFailureConfiguration.class})
-@SpringBootTest
+@SpringBootTest(properties = "people-management.messaging.enabled=false")
 class PersistenceIntegrationTest {
 
     @Autowired
@@ -126,7 +126,7 @@ class PersistenceIntegrationTest {
                 "SELECT id, aggregate_id, aggregate_version, correlation_id, status, "
                         + "payload ->> 'eventId' AS payload_event_id, payload ->> 'source' AS payload_source, "
                         + "payload ->> 'aggregateVersion' AS payload_aggregate_version "
-                        + "FROM outbox_events WHERE aggregate_id = ?",
+                        + "FROM outbox_events WHERE aggregate_id = ? AND topic = 'people-management.employee.events.v1'",
                 (resultSet, rowNumber) -> new OutboxRow(
                         UUID.fromString(resultSet.getString("id")),
                         UUID.fromString(resultSet.getString("aggregate_id")),
@@ -167,13 +167,17 @@ class PersistenceIntegrationTest {
         References references = references();
         EmployeeResult employee = createEmployeeUseCase.execute(new CreateEmployeeCommand(
                 "Inactive", uniqueEmail(), references.departmentId(), references.positionId()));
-        long outboxCountBeforeDeactivation = count("outbox_events");
+        long businessOutboxCountBeforeDeactivation = countOutboxEvents("people-management.employee.events.v1");
+        long auditOutboxCountBeforeDeactivation = countOutboxEvents("people-management.audit.records.v1");
 
         deactivateEmployeeUseCase.execute(new DeactivateEmployeeCommand(employee.id()));
         long versionAfterFirstDeactivation = persistedEmployeeVersion(employee.id().value());
         deactivateEmployeeUseCase.execute(new DeactivateEmployeeCommand(employee.id()));
 
-        assertEquals(outboxCountBeforeDeactivation + 1, count("outbox_events"));
+        assertEquals(businessOutboxCountBeforeDeactivation + 1,
+                countOutboxEvents("people-management.employee.events.v1"));
+        assertEquals(auditOutboxCountBeforeDeactivation + 1,
+                countOutboxEvents("people-management.audit.records.v1"));
         assertEquals(versionAfterFirstDeactivation, persistedEmployeeVersion(employee.id().value()));
     }
 
@@ -236,6 +240,10 @@ class PersistenceIntegrationTest {
 
     private long count(String table) {
         return jdbcTemplate.queryForObject("SELECT COUNT(*) FROM " + table, Long.class);
+    }
+
+    private long countOutboxEvents(String topic) {
+        return jdbcTemplate.queryForObject("SELECT COUNT(*) FROM outbox_events WHERE topic = ?", Long.class, topic);
     }
 
     private long persistedEmployeeVersion(UUID employeeId) {

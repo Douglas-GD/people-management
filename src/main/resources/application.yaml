@@ -5,3 +5,16 @@ spring:
     open-in-view: false
     hibernate:
       ddl-auto: validate
+  kafka:
+    producer:
+      properties:
+        max.block.ms: 5000
+
+people-management:
+  outbox:
+    poll-interval-ms: 1000
+    batch-size: 50
+    reservation-timeout: PT60S
+    retry-initial-delay: PT1S
+    retry-multiplier: 2
+    retry-max-delay: PT5M

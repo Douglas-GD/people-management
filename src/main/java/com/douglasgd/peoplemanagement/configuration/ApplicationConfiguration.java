@@ -21,14 +21,19 @@ import com.douglasgd.peoplemanagement.shared.application.port.out.CurrentTimePro
 import com.douglasgd.peoplemanagement.shared.application.port.out.TransactionRunner;
 import com.douglasgd.peoplemanagement.shared.application.port.out.UuidGenerator;
 import com.douglasgd.peoplemanagement.shared.infrastructure.transaction.SpringTransactionRunner;
+import com.douglasgd.peoplemanagement.messaging.infrastructure.OutboxProperties;
 import java.time.Instant;
 import java.util.UUID;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 @Configuration(proxyBeanMethods = false)
+@EnableScheduling
+@EnableConfigurationProperties(OutboxProperties.class)
 public class ApplicationConfiguration {
 
     @Bean

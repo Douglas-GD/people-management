@@ -74,6 +74,15 @@ public class EmployeeJpaEntity {
         return version;
     }
 
+    public UUID id() { return id; }
+    public String name() { return name; }
+    public String email() { return email; }
+    public UUID departmentId() { return departmentId; }
+    public UUID positionId() { return positionId; }
+    public EmployeeStatus status() { return status; }
+    public Instant createdAt() { return createdAt; }
+    public Instant updatedAt() { return updatedAt; }
+
     private void apply(Employee employee) {
         id = employee.id().value();
         name = employee.name().value();
