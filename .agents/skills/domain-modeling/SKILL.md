@@ -5,7 +5,7 @@ description: Implementa e evolui agregados, entidades, objetos de valor, serviç
 
 # Domain Modeling
 
-**Versão:** 1.0.0
+**Versão:** 1.1.0
 
 ## Objetivo e escopo
 
@@ -39,15 +39,17 @@ As skills referidas podem ainda não estar implementadas. Nesse caso, mantenha o
 
 ## Procedimento
 
-1. Identifique os requisitos e o agregado responsável. Não distribua uma invariante entre entidades ou módulos sem justificativa normativa.
-2. Modele conceitos com significado próprio ou risco de ambiguidade como objetos de valor imutáveis. Use identificadores tipados para referências entre agregados.
-3. Expresse alterações por comportamentos com intenção de negócio; não exponha setters públicos genéricos.
-4. Garanta invariantes no construtor, método de criação e comportamentos de alteração. Referencie outros agregados somente por identificador.
-5. Trate transições de estado explicitamente. Uma operação idempotente não deve alterar tempo nem registrar evento se não houver alteração efetiva.
-6. Receba o tempo por fonte controlável ou valor explícito compatível com o contexto. Preserve `createdAt` e altere `updatedAt` somente em mudanças efetivas.
-7. Registre eventos de domínio imutáveis apenas após fatos de negócio válidos. O domínio registra eventos; a aplicação coordena sua recuperação e persistência transacional.
-8. Forneça uma reconstituição explícita para estados existentes, preservando o estado e sem registrar novos eventos.
-9. Crie ou atualize testes unitários de domínio com dados sintéticos, sem inicializar Spring Boot ou recursos externos.
+1. Identifique os requisitos e o agregado responsável. Antes de modelar, registre as regras encontradas como requisito normativo, padrão técnico aplicável ou ponto ambíguo. Não distribua uma invariante entre entidades ou módulos sem justificativa normativa.
+2. Para cada ponto ambíguo ou restrição não explicitada nos documentos normativos, apresente a lacuna e solicite aprovação humana antes de codificá-la. Não converta uma preferência técnica ou um caso anterior em regra geral.
+3. Modele conceitos com significado próprio ou risco de ambiguidade como objetos de valor imutáveis. Use identificadores tipados para referências entre agregados.
+4. Para objetos de valor, identifique separadamente as invariantes de presença, normalização, formato, limites de cada componente e limites compostos do valor completo. Confirme que as invariantes não se contradizem antes de implementar.
+5. Expresse alterações por comportamentos com intenção de negócio; não exponha setters públicos genéricos.
+6. Garanta invariantes no construtor, método de criação e comportamentos de alteração. Referencie outros agregados somente por identificador.
+7. Trate transições de estado explicitamente. Uma operação idempotente não deve alterar tempo nem registrar evento se não houver alteração efetiva.
+8. Receba o tempo por fonte controlável ou valor explícito compatível com o contexto. Preserve `createdAt` e altere `updatedAt` somente em mudanças efetivas.
+9. Registre eventos de domínio imutáveis apenas após fatos de negócio válidos. O domínio registra eventos; a aplicação coordena sua recuperação e persistência transacional.
+10. Forneça uma reconstituição explícita para estados existentes, preservando o estado e sem registrar novos eventos.
+11. Crie ou atualize testes unitários de domínio com dados sintéticos, sem inicializar Spring Boot ou recursos externos. Ao testar uma invariante, mantenha válidas as demais; para um limite composto, mantenha válidos os limites individuais. Registre a origem de cada restrição aprovada.
 
 ## Restrições
 
@@ -85,6 +87,8 @@ Interrompa e solicite decisão humana antes de:
 
 Para alterações de domínio, verifique comportamentos observáveis e cenários negativos: valores inválidos, invariantes, transições, eventos, tempo e reconstituição. Os testes unitários devem usar componentes reais do domínio e tempo determinístico.
 
-Quando houver código, execute `./mvnw test` para testes unitários e arquiteturais; execute `./mvnw clean verify` antes de integração, quando aplicável. Verifique também as regras arquiteturais de independência do domínio. Não declare qualquer verificação aprovada sem executá-la.
+Quando houver código, execute as verificações Maven conforme o procedimento de sandbox definido em `AGENTS.md`, seção 8.2. Antes da integração, execute a verificação completa aplicável conforme esse mesmo procedimento. Verifique também as regras arquiteturais de independência do domínio. Não declare qualquer verificação aprovada sem executá-la.
 
-Uma alteração está apta para revisão humana quando a regra aplicável estiver rastreada nos documentos normativos, os estados inválidos estiverem protegidos, os eventos ocorrerem somente para mudanças efetivas, a reconstituição não gerar eventos e não houver dependência tecnológica proibida.
+Uma alteração está apta para revisão humana quando a regra aplicável estiver rastreada em documento normativo ou em decisão humana explicitamente aprovada e documentada, os estados inválidos estiverem protegidos, os eventos ocorrerem somente para mudanças efetivas, a reconstituição não gerar eventos e não houver dependência tecnológica proibida.
+
+Testes unitários de domínio devem comprovar invariantes e suas fronteiras. A estratégia global de testes, cobertura, testes arquiteturais e revisão independente permanecem sob responsabilidade das skills `automated-testing` e `engineering-review` quando disponíveis.

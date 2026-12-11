@@ -200,14 +200,14 @@ A estratégia inicial prevê as seguintes skills:
 
 | Skill | Versão inicial | Versão atual | Situação |
 |---|---|---|---|
-| domain-modeling | 1.0.0 | 1.0.0 | Criada; não utilizada e não avaliada |
-| application-use-case | — | — | Planejada |
-| persistence-and-migrations | — | — | Planejada |
-| rest-api | — | — | Planejada |
-| messaging-and-outbox | — | — | Planejada |
-| audit-history | — | — | Planejada |
-| automated-testing | — | — | Planejada |
-| engineering-review | — | — | Planejada |
+| domain-modeling | 1.0.0 | 1.1.0 | 1.0.0 utilizada e parcialmente avaliada; 1.1.0 utilizada na camada de domínio completa, com testes unitários aprovados. |
+| application-use-case | 1.0.0 | 1.0.0 | Utilizada e revisada na camada de aplicação; comandos, consultas, portas e fronteira transacional coordenados sem framework. |
+| persistence-and-migrations | 1.0.0 | 1.0.0 | Utilizada para migrations, adaptadores JPA, Outbox transacional, controle persistente de consumidores e snapshots auditáveis; integrações PostgreSQL/Kafka preparadas, mas não executadas no sandbox. |
+| rest-api | 1.0.0 | 1.0.0 | Criada; não utilizada nem avaliada |
+| messaging-and-outbox | 1.0.0 | 1.0.0 | Utilizada na correção do envelope e na implementação do publicador, consumidores, recuperação, retentativas e DLT. |
+| audit-history | 1.0.0 | 1.0.0 | Utilizada na implementação de snapshots transacionais e persistência assíncrona, imutável e idempotente das quatro tabelas históricas. |
+| automated-testing | 1.0.0 | 1.0.0 | Utilizada nos testes unitários, arquiteturais, na preparação dos testes de integração PostgreSQL e na verificação de contexto da serialização da Outbox; não avaliada separadamente. |
+| engineering-review | 1.0.0 | 1.0.0 | Utilizada nas revisões independentes das camadas de domínio, aplicação e da compatibilidade Jackson da Outbox; achados registrados. |
 
 Para cada evolução serão registrados:
 
@@ -253,6 +253,132 @@ O responsável humano preparou `.maven-cache/` com cópia do repositório Maven 
 O responsável executou fora do sandbox `./mvnw -o clean test`, concluído em 09/12/2026 às 22:12:31 -03:00. A compilação limpa utilizou Java 21 e a suíte concluiu com 13 testes: 12 de `EmailAddress` e 1 de contexto da aplicação. Foram observados 0 falhas, 0 erros, 0 ignorados, `BUILD SUCCESS` e tempo total de 37,652 segundos.
 
 Também foram identificadas pendências técnicas preexistentes: separação entre testes unitários e de integração; imagens Docker com tag `latest`; PostgreSQL 19 ainda não verificado pelo Flyway; `spring.jpa.open-in-view` habilitado; carregamento dinâmico do agente Mockito; e salvaguardas arquiteturais e cobertura ainda não configuradas. Elas não são regressões introduzidas por `EmailAddress`.
+
+### 5.5. Evolução da skill domain-modeling para 1.1.0
+
+A skill nativa `skill-creator` foi utilizada para evoluir a skill própria `domain-modeling` a partir das evidências de INT-006 e INT-007. A alteração de identificação prévia de lacunas evita transformar ambiguidades em decisões implícitas; a exigência de aprovação humana preserva a autoridade sobre restrições não normativas; o mapeamento de limites individuais e compostos evita omissões de fronteira; e o isolamento de invariantes reduz testes cujo resultado é mascarado por outra restrição.
+
+A versão 1.1.0 não incorpora regras específicas de `EmailAddress`, não altera o escopo das skills futuras de testes e revisão e não usa a implementação corrigida como prova de eficácia. O protocolo comparativo controlado foi definido e revisado em `docs/skills/evaluation/domain-modeling-1.1.0.md`: bases seladas, ambiguidades genuínas, aprovação humana padronizada, rubrica por fase e verificação-oráculo independente. Ele não foi executado. Os resultados da avaliação 1.0.0 foram preservados integralmente.
+
+### 5.6. Criação das sete skills previstas no ADR-0008
+
+Após plano aprovado pelo responsável, a skill nativa `skill-creator` foi utilizada para criar `application-use-case`, `persistence-and-migrations`, `messaging-and-outbox`, `audit-history`, `rest-api`, `automated-testing` e `engineering-review`, todas na versão 1.0.0. As instruções foram mantidas concisas e referenciam os documentos normativos em vez de duplicá-los. A validação estrutural foi aprovada para as sete skills; a evidência original está em `docs/ai-sessions/0005-adr-0008-remaining-skills.md`.
+
+### 5.7. Utilização de domain-modeling e automated-testing na camada de domínio
+
+Após aprovação humana das ambiguidades de normalização textual, unicidade de cargos e ordem temporal da inativação, `domain-modeling` 1.1.0 orientou a implementação dos agregados Department, Position e Employee, identificadores tipados, objetos de valor, enumerações, eventos e políticas puras. `automated-testing` 1.0.0 orientou os testes unitários isolados por invariante, transição, evento, reconstituição e política, sem Spring ou recursos externos.
+
+O comando unitário direcionado executou 45 testes, sem falhas, erros ou ignorados. `clean compile` foi aprovado. A suíte completa e `clean verify` foram executados, mas falharam somente no teste preexistente `PeopleManagementApplicationTests`, pois o sandbox não permite acesso ao socket Docker necessário ao Testcontainers. Nenhuma configuração, dependência ou teste preexistente foi alterado para contornar o bloqueio. A evidência está em `docs/ai-sessions/0006-domain-modeling-complete.md`.
+
+### 5.8. Revisão independente da camada de domínio
+
+A skill `engineering-review` 1.0.0 foi utilizada para revisar agregados, objetos de valor, eventos, políticas, testes e limites arquiteturais sem executar novo build ou alterar código. O responsável informou a verificação externa `./mvnw clean verify` concluída com `BUILD SUCCESS`, 46 testes aprovados, zero falhas, zero erros, zero ignorados e duração de 56,403 segundos. Essa evidência externa confirma a verificação completa que estava bloqueada no sandbox.
+
+A revisão identificou dois problemas concretos: os eventos públicos aceitam combinações de status que não representam fatos permitidos e não há teste ArchUnit para as regras arquiteturais obrigatórias. O registro completo está em `docs/ai-sessions/0007-engineering-review-domain.md`.
+
+### 5.9. Correção dos achados da revisão de domínio
+
+Com autorização prévia, `domain-modeling` 1.1.0 restringiu `EmployeeCreatedEvent` ao status `ACTIVE` e `EmployeeStatusChangedEvent` à transição `ACTIVE -> INACTIVE`. `automated-testing` 1.0.0 adicionou testes unitários de rejeição direta para os eventos inválidos e as quatro regras ArchUnit ARCH-001 a ARCH-004.
+
+A dependência de teste `com.tngtech.archunit:archunit-junit5:1.3.0` foi declarada. A execução offline dos testes foi inicialmente bloqueada porque esse artefato não existia no `.maven-cache`; nenhum ambiente foi alterado no sandbox. Posteriormente, o responsável executou externamente `./mvnw clean verify`, com `BUILD SUCCESS`, 54 testes aprovados, zero falhas, zero erros, zero ignorados e duração de 53,794 segundos. A evidência está em `docs/ai-sessions/0008-review-findings-correction.md`.
+
+### 5.10. Implementação da camada de aplicação
+
+Com aprovação humana prévia, `application-use-case` 1.0.0 orientou a criação dos casos de uso de Department, Position e Employee, suas portas, comandos, consultas e resultados sem dependência de framework. As escritas de criação e inativação são coordenadas por `TransactionRunner`; para Employee, a persistência do agregado e o registro de seus eventos na Outbox ocorrem dentro da mesma fronteira lógica. O adaptador transacional de infraestrutura e a validação de atomicidade física permanecem para as atividades especializadas aprovadas posteriormente. Eventos de auditoria não foram incluídos.
+
+`automated-testing` 1.0.0 orientou 14 testes unitários isolados dos casos de uso, com dados sintéticos. Eles verificam sucesso, conflito de email, referência inválida, recurso inexistente, inativação idempotente sem gravação ou evento e encaminhamento dos filtros, paginação e ordenação para a porta de consulta. A execução direcionada foi aprovada com 14 testes, zero falhas, zero erros e zero ignorados. A suíte offline completa executou 68 testes: 67 foram aprovados; o único erro foi o teste preexistente de contexto, bloqueado porque o sandbox não permite acesso ao socket Docker exigido pelo Testcontainers. Nenhuma configuração, ambiente ou teste preexistente foi alterado para contornar o bloqueio. A evidência está em `docs/ai-sessions/0009-application-layer.md`.
+
+### 5.11. Revisão e correção da camada de aplicação
+
+`engineering-review` 1.0.0 revisou a camada de aplicação contra PRD, especificação técnica, ADR-0002, ADR-0003, ADR-0006 e ADR-0007. Foram encontrados dois problemas concretos: o contrato de paginação não expressava o desempate obrigatório por identificador, e ARCH-005, ARCH-006 e ARCH-011 não possuíam verificação automática. Não foram encontrados vazamentos de Spring, JPA, Kafka, adaptadores de infraestrutura ou entrada na aplicação.
+
+Com autorização prévia, `application-use-case` 1.0.0 incluiu o desempate por `id` no `PageRequest` e formalizou a responsabilidade da porta de consulta. `automated-testing` 1.0.0 acrescentou as três regras ArchUnit, cenários para referência de cargo inexistente e a comprovação de que os quatro comandos de escrita usam `TransactionRunner`. A execução offline dirigida foi aprovada com 26 testes, zero falhas, zero erros e zero ignorados. O teste de contexto dependente de Docker não foi reexecutado, conforme escopo aprovado. A evidência está em `docs/ai-sessions/0010-application-layer-review.md`.
+
+Posteriormente, o responsável executou externamente a verificação completa, com `BUILD SUCCESS`, 76 testes aprovados, zero falhas, zero erros, zero ignorados e duração de 41,671 segundos. Essa evidência humana valida a camada de aplicação e suas salvaguardas após as correções.
+
+### 5.12. Implementação de persistência, migrations e Outbox
+
+Com aprovação humana prévia, `persistence-and-migrations` 1.0.0 orientou a criação das migrations Flyway V1 a V7, as entidades e os adaptadores JPA de Department, Position, Employee e Outbox, além da composição de infraestrutura com `TransactionRunner`. O banco passa a ser a fonte de verdade para unicidade case-insensitive de Department e Email, unicidade exata de título e nível de Position, referências de Employee, verificações temporais, estado da Outbox e versão otimista. As entidades JPA permanecem em infraestrutura; os agregados são reconstituídos explicitamente, sem eventos novos.
+
+Para Employee, o adaptador persiste e executa `flush` antes de registrar a Outbox. O `eventId` é o UUID persistido da linha de Outbox e, portanto, será preservado em tentativas futuras de publicação; o `aggregateVersion` é obtido da entidade após o flush; e `CorrelationIdProvider` entrega um UUID compartilhado pelos eventos da mesma execução de escrita. `TransactionRunner` usa a transação da infraestrutura, de modo que falhas após a gravação da Outbox revertem conjuntamente o agregado e o evento. Não foram implementados publicador Kafka, consumidor de auditoria ou controllers. As tabelas de auditoria foram criadas, mas a emissão e o processamento assíncrono de eventos de auditoria permanecem para a atividade especializada.
+
+`automated-testing` 1.0.0 acrescentou testes de integração com PostgreSQL/Testcontainers para migrations, constraints, Outbox, rollback conjunto, idempotência, consultas e lock otimista, além de ARCH-008, ARCH-009 e ARCH-010. Os testes foram compilados, mas não executados por dependerem de Docker, conforme a instrução aprovada. A execução offline direcionada compilou 78 fontes principais e 23 de teste e foi aprovada com 29 testes, zero falhas, zero erros e zero ignorados. A primeira compilação revelou que Jackson não está disponível no classpath de produção; o payload JSON dos dois eventos obrigatórios foi então serializado explicitamente, sem adicionar dependência ou modificar o ambiente. A evidência está em `docs/ai-sessions/0011-persistence-and-migrations.md`.
+
+### 5.13. Correção da integração PostgreSQL e revisão da Outbox
+
+O responsável informou a validação humana externa com 87 testes e uma falha em `PersistenceIntegrationTest.shouldEnforceEmailUniquenessAndReferencesInPostgreSql`. A revisão independente com `engineering-review` 1.0.0 confirmou que a falha não era uma violação de constraint: o `JdbcTemplate` tentou enviar `Instant` sem tipo JDBC inferível pelo driver PostgreSQL 18 e recebeu `BadSqlGrammarException` antes de a instrução alcançar o banco. `automated-testing` 1.0.0 corrigiu o dado de teste para `Timestamp`, preservando a asserção obrigatória de `DataIntegrityViolationException`.
+
+A mesma revisão identificou que a Outbox não preservava `source`, `occurredAt` e `causationId`, embora sejam campos mandatórios do envelope ADR-0004. `persistence-and-migrations` 1.0.0 criou a migration imutável V7, preencheu com segurança as colunas para registros existentes e passou a gravar o envelope completo em JSONB. O payload agora contém `eventId`, `eventType`, `eventVersion`, `source`, `aggregateType`, `aggregateId`, `aggregateVersion`, `occurredAt`, `correlationId`, `causationId` e o payload específico do evento. O UUID da linha de Outbox é o mesmo `eventId` serializado; não há publicador implementado que possa alterá-lo em novas tentativas.
+
+A compilação e os 29 testes sem Docker foram aprovados após a correção. A reexecução dos testes PostgreSQL/Testcontainers permanece pendente de validação humana externa, pois Docker não foi acionado no sandbox. A evidência está em `docs/ai-sessions/0012-persistence-integration-correction.md`.
+
+### 5.14. Correção da serialização do envelope da Outbox
+
+O responsável informou que a validação externa falhou com SQLState `22P02`: o JSONB da Outbox continha marcadores `%s` não substituídos. A causa foi a precedência entre concatenação de strings e `.formatted(...)`: apenas o último fragmento do JSON manual era formatado. `persistence-and-migrations` 1.0.0 e `messaging-and-outbox` 1.0.0 substituíram a concatenação pelo `ObjectMapper` de `com.fasterxml.jackson.core:jackson-databind`, com versão gerenciada pelo Spring Boot. O envelope passou a ser um modelo tipado e inclui todos os campos mandatórios do ADR-0004, com `eventId` idêntico ao UUID persistido na Outbox.
+
+`automated-testing` 1.0.0 criou testes unitários sem Docker para os dois eventos obrigatórios. Eles desserializam o JSON gerado e conferem `eventId`, `eventType`, `eventVersion`, `source`, `aggregateType`, `aggregateId`, `aggregateVersion`, `occurredAt`, `correlationId`, `causationId` e cada campo do payload. Um teste adicional assegura que `PersistenceExceptionMapper` propaga falha de serialização sem convertê-la em conflito de negócio. A execução direcionada foi aprovada com 32 testes, zero falhas, zero erros e zero ignorados; os testes PostgreSQL continuam pendentes de execução humana externa.
+
+**Lição aprendida:** contratos de mensagens não devem ser serializados por interpolação manual. Sempre que o payload tiver estrutura ou metadados obrigatórios, a implementação deve usar serializador compatível e os testes devem desserializar a saída para validar o contrato completo, não apenas procurar trechos de texto. A evidência está em `docs/ai-sessions/0013-outbox-serialization-correction.md`.
+
+### 5.15. Correção da injeção Jackson da Outbox
+
+O responsável informou que a validação externa não inicializou o contexto Spring porque `EmployeeOutboxEnvelopeSerializer` solicitava `com.fasterxml.jackson.databind.ObjectMapper`, para o qual não havia bean. A revisão com `engineering-review` 1.0.0 confirmou que o Spring Boot 4.1.3 utilizado pelo projeto configura Jackson 3 (`tools.jackson`): `JacksonAutoConfiguration` fornece `tools.jackson.databind.json.JsonMapper`. A dependência direta de Jackson 2, introduzida na correção anterior, não alterava esse contrato de injeção e manteve dois mapeadores no classpath sem necessidade para a Outbox.
+
+A dependência direta `com.fasterxml.jackson.core:jackson-databind` foi removida. Produção e testes do serializador passaram a usar `JsonMapper` de Jackson 3; não há referência da aplicação a `com.fasterxml.jackson.databind`. As dependências transitivas preexistentes que usam artefatos Jackson 2 não são usadas nem injetadas pela Outbox. `automated-testing` 1.0.0 acrescentou `OutboxSerializationContextTest`, que inicia `JacksonAutoConfiguration` real do Boot e registra o serializador de produção sem Docker, verificando a injeção do `JsonMapper` configurado pelo framework.
+
+A execução offline direcionada foi aprovada com 33 testes, zero falhas, zero erros e zero ignorados. Ela inclui o novo teste de contexto, os testes do envelope ADR-0004, a classificação de exceções, os casos de uso e as salvaguardas arquiteturais. Os testes que requerem PostgreSQL/Testcontainers não foram executados no sandbox, conforme instrução. A evidência está em `docs/ai-sessions/0014-jackson3-context-correction.md`.
+
+Posteriormente, o responsável executou externamente a validação completa, com `BUILD SUCCESS`, 91 testes aprovados, zero falhas, zero erros, zero ignorados e duração de 50,920 segundos. Essa evidência valida a persistência PostgreSQL, a Outbox transacional e a correção de compatibilidade Jackson após as alterações registradas nesta sessão.
+
+**Lição aprendida:** ao migrar ou trabalhar com uma plataforma que fornece Jackson 3, a injeção deve usar o tipo e a auto-configuração efetivamente disponibilizados pela plataforma. Uma dependência de Jackson 2 pode permitir a compilação, mas não cria um bean Jackson 2 nem substitui o `JsonMapper` de produção.
+
+### 5.16. Mensageria, Outbox e auditoria assíncrona
+
+Com aprovação humana, `messaging-and-outbox`, `audit-history`, `persistence-and-migrations`, `automated-testing` e `engineering-review` 1.0.0 orientaram a implementação do publicador assíncrono e dos consumidores Kafka. A Outbox reserva eventos em transação curta, com token e expiração; a publicação ocorre fora da transação e só marca `PUBLISHED` após a confirmação do broker e com o mesmo token de reserva. Eventos posteriores aguardam versões anteriores ainda não publicadas do mesmo agregado e tópico. Reservas expiradas são recuperadas e falhas recebem backoff configurável sem descarte automático.
+
+Foram incluídos envelopes Jackson 3 para `RecordChangedEvent`, snapshots após `flush` para Department, Position e Employee, persistência de `employee_events` pelo consumidor de histórico e geração transacional da auditoria desse registro. Os consumidores persistem `(consumer_group, event_id)` na mesma transação dos efeitos, confirmando a mensagem somente após o commit. As tabelas de auditoria, Outbox e `processed_events` não geram eventos de auditoria. Logs estruturados usam somente identificadores e métricas cobrem publicação, falha e recuperação, sem snapshots ou dados pessoais.
+
+A revisão independente durante a implementação identificou uma violação de ARCH-010: os módulos `employee`, `audit` e `messaging` formavam ciclo por compartilharem a entidade Outbox e o controle de processamento. A correção moveu esses mecanismos técnicos para `shared.infrastructure`; o teste ArchUnit voltou a aprovar. A evidência está em `docs/ai-sessions/0015-messaging-and-audit.md`.
+
+A execução offline sem Docker foi aprovada com 36 testes, zero falhas, zero erros e zero ignorados. A compilação de todos os 30 testes, incluindo `MessagingAuditIntegrationTest` com PostgreSQL 18 e Kafka `apache/kafka:4.2.2`, também foi aprovada. As integrações dependentes de Docker não foram executadas no sandbox e permanecem pendentes de validação humana externa.
+
+### 5.17. Correção das falhas externas de mensageria e auditoria
+
+O responsável informou a execução externa de 95 testes em 7min03s, com uma falha, dois erros e encerramento forçado da JVM pelo Surefire após 30 segundos. Os relatórios completos foram revisados com `engineering-review`, `automated-testing`, `persistence-and-migrations`, `messaging-and-outbox` e `audit-history` 1.0.0.
+
+As duas falhas de `PersistenceIntegrationTest` não eram falhas da persistência: os testes antigos contavam indistintamente os registros dos tópicos de negócio e de auditoria. Com a inclusão correta de `RecordChangedEvent`, a criação do colaborador passou a produzir dois registros na Outbox do agregado e a primeira inativação adiciona um evento de negócio e um de auditoria. As consultas agora separam os tópicos e preservam asserções positivas para ambos, incluindo a ausência de novos registros na inativação idempotente.
+
+Em `MessagingAuditIntegrationTest`, os três grupos consumidores entraram em retentativa porque os caminhos comuns com `JdbcTemplate` passavam `Instant` sem tipo JDBC inferível pelo PostgreSQL 18: `processed_events` afeta todos os grupos e a persistência das tabelas `_log` repetia o mesmo problema. Os parâmetros temporais foram convertidos para `Timestamp`, com testes unitários sem Docker que capturam os argumentos enviados ao JDBC. Os DLTs também não estavam declarados no broker Testcontainers, como mostram as mensagens `UNKNOWN_TOPIC_OR_PARTITION`. A configuração exclusiva de teste passou a declarar os quatro tópicos do ADR-0004, incluindo ambos os DLTs. Não houve criação automática de tópicos em produção. A confirmação manual foi removida como simplificação segura: cada listener conclui somente depois do commit de `TransactionTemplate`, permitindo que o container confirme a mensagem em seguida.
+
+O dump do Surefire mostrou a thread `scheduling-1` bloqueada em `KafkaProducer.waitOnMetadata` durante `TransactionalOutboxPublisher.publish`, enquanto o broker era finalizado. Foi configurado `spring.kafka.producer.properties.max.block.ms=5000`; assim, a indisponibilidade é convertida em falha recuperável da Outbox em prazo limitado, sem aumentar timeouts de teste ou de shutdown.
+
+Os testes unitários relacionados, sem Docker, foram executados com `KafkaTestcontainersConfigurationTest`, `OutboxPropertiesTest`, `AuditOutboxEnvelopeSerializerTest`, `AuditHistoryConsumerTest`, `EmployeeOutboxEnvelopeSerializerTest`, `OutboxSerializationContextTest` e `ProcessedEventStoreTest`: 9 testes aprovados, zero falhas, zero erros, zero ignorados, `BUILD SUCCESS`, em 8,473 segundos. A primeira tentativa apresentou erro de importação no novo teste; a seguinte foi bloqueada pela impossibilidade de o Mockito anexar seu agente na JVM do sandbox. Os dublês locais substituíram Mockito, sem modificar a JVM ou o ambiente. As integrações PostgreSQL/Kafka não foram executadas no sandbox por instrução; a evidência detalhada foi atualizada em `docs/ai-sessions/0015-messaging-and-audit.md`.
+
+O responsável então validou externamente os testes de integração afetados: `BUILD SUCCESS`, 9 testes aprovados, zero falhas, zero erros e zero ignorados, em 1min23s. Em seguida, os testes exclusivamente de persistência receberam `people-management.messaging.enabled=false`, que desabilita consumidores, tratamento de falhas Kafka e o agendamento do publicador, preservando a gravação transacional na Outbox. `MessagingAuditIntegrationTest` declara explicitamente `people-management.messaging.enabled=true`. O `LoggingProducerListener` fornecido ao `KafkaTemplate` foi configurado com `includeContents=false`, evitando a exposição de payloads em falhas de publicação. Os mesmos 9 testes sem Docker foram reexecutados após esses ajustes e aprovados em 8,824 segundos.
+
+### 5.18. API REST e Swagger
+
+`rest-api`, `automated-testing` e `engineering-review` 1.0.0 foram utilizados para implementar os endpoints obrigatórios e seus aliases, DTOs externos, validação estrutural, paginação, filtros, Problem Details RFC 9457, correlação por `X-Correlation-ID` e configuração OpenAPI. Os controllers dependem somente das portas de entrada; a correlação é propagada ao provedor utilizado pelos casos de uso. Foram acrescentadas ARCH-007 e ARCH-012 para impedir dependência REST de persistência e exposição de entidades JPA.
+
+Os testes MockMvc exercitaram os endpoints obrigatórios, aliases, criação, inativação, listagem, busca, paginação e resposta de validação com correlação. A execução sem Docker de `PeopleManagementRestApiTest,DomainArchitectureTest` foi aprovada com 17 testes, zero falhas, zero erros e zero ignorados, em 12,846 segundos. A evidência está em `docs/ai-sessions/0016-rest-api.md`. Não foi criado commit da API REST.
+
+### 5.19. Infraestrutura e salvaguardas de qualidade
+
+Foram adicionados Dockerfile multi-stage com usuário não-root, Compose com PostgreSQL 18.1, Kafka 4.2.2 KRaft e aplicação, variáveis de ambiente, Actuator restrito a `health`, `info` e `metrics`, pipeline GitHub Actions e a matriz `docs/testing/requirements-traceability.md`. Maven passou a separar testes unitários/arquiteturais no Surefire e integrações no Failsafe; JaCoCo aplica os limites globais aprovados de 80% linhas e 70% ramificações, e Checkstyle e SpotBugs são executados em `verify`.
+
+A execução offline inicial de `./mvnw ... test` foi bloqueada antes da compilação porque o cache isolado ainda não continha `maven-failsafe-plugin:3.5.6`. Nenhum acesso externo, instalação ou alteração do ambiente foi feita naquela tentativa. Após a atualização humana do cache, a validação externa de 2026-12-11 às 11:11:49 concluiu `BUILD SUCCESS` em 1min54s: 97 testes Surefire e 10 Failsafe (107 no total), zero falhas, erros ou ignorados; metas JaCoCo atendidas; zero violações bloqueantes Checkstyle; e zero ocorrências SpotBugs. A evidência está em `docs/ai-sessions/0017-delivery-quality.md` e `docs/ai-sessions/0018-spotbugs-quality-review.md`.
+
+### 5.20. Finalização documental
+
+O README, o catálogo das skills e a matriz de rastreabilidade foram consolidados a partir dos documentos normativos, código, configurações, migrations, sessões e relatórios existentes. A matriz declara explicitamente a ausência de teste dedicado para RF-010, sem fabricar cobertura. Nenhum comando Maven foi executado nesta atividade e nenhum commit da documentação final foi criado. A evidência está em `docs/ai-sessions/0019-documentation-final.md`.
+
+### 5.21. Cobertura dedicada de RF-010
+
+Após a consolidação documental, foi implementado o teste unitário dedicado `EmployeeEventLoggingConsumerTest.shouldLogStructuredMetadataWithoutEmployeePersonalData`. Ele usa dados sintéticos e captura o logger real para verificar `eventId`, `correlationId` e `eventType`, bem como a ausência do nome e e-mail contidos no payload. O comando direcionado foi aprovado com um teste, zero falhas, erros ou ignorados, em 9,748 segundos. A matriz foi atualizada e a evidência está em `docs/ai-sessions/0020-rf010-structured-log-test.md`.
+
+### 5.22. Validação operacional em Docker Compose
+
+O responsável validou externamente o ambiente Docker Compose em 2026-12-11. O Actuator respondeu `UP`; os seis endpoints obrigatórios foram exercitados com os códigos HTTP esperados; exclusão lógica e atualização de `updatedAt` foram confirmadas. Foram informadas as contagens de auditoria e histórico: `departments_log` 1, `positions_log` 1, `employees_log` 2, `employee_events` 2 e `employee_events_log` 2. A Outbox apresentou 8 eventos `PUBLISHED` e nenhum pendente. A evidência está em `docs/ai-sessions/0021-compose-operational-validation.md`.
 
 ## 6. Prompts e skills
 
@@ -398,7 +524,7 @@ Novas atividades serão adicionadas durante o desenvolvimento.
 | ADRs elaborados | 8 |
 | Versão do PRD | 1.1.0 |
 | Versão da especificação técnica | 1.0.0 |
-| Skills próprias criadas | 1 |
+| Skills próprias criadas | 8 |
 | Skills próprias avaliadas | 1; DM-EVAL-001 aprovado, DM-EVAL-002 e DM-EVAL-007 parciais |
 | Intervenções no planejamento inicial | 3 |
 | Intervenções no planejamento de implementação | 1 |
@@ -407,7 +533,7 @@ Novas atividades serão adicionadas durante o desenvolvimento.
 | Total de intervenções registradas | 8 |
 | Atividades registradas com agente livre após o planejamento inicial | 1 |
 | Versão do Codex CLI registrada | 0.175.0 |
-| Skills próprias utilizadas | 1 |
+| Skills próprias utilizadas | 8 |
 | Conexões HTTP externas estabelecidas no teste de rede | 0 |
 | Revisões independentes da evidência de ambiente registradas | 1 |
 | Skills nativas utilizadas | 1 |
@@ -449,3 +575,33 @@ Estas reflexões são preliminares e deverão ser complementadas com as experiê
 | 2026-12-09 | Cache Maven isolado no sandbox | Intervenção humana criou `.maven-cache/`, excluiu `.locks` e adicionou o cache ao `.gitignore`; testes refinados aprovados em modo offline |
 | 2026-12-09 | Suíte completa fora do sandbox | Execução humana de `./mvnw -o clean test`: 13 testes aprovados; pendências técnicas preexistentes registradas sem atribuição ao EmailAddress |
 | 2026-12-09 | Intervenções INT-006 a INT-008 | Registro da deficiência de planejamento, do refinamento técnico e da solução humana para o cache Maven isolado |
+| 2026-12-09 | Evolução da skill domain-modeling 1.1.0 | Skill nativa `skill-creator` utilizada; protocolo comparativo controlado definido e não executado; histórico da 1.0.0 preservado |
+| 2026-12-10 | Criação das sete skills restantes do ADR-0008 | Sete skills 1.0.0 criadas com a skill nativa `skill-creator`; ainda não utilizadas nem avaliadas |
+| 2026-12-10 | Camada de domínio completa | `domain-modeling` 1.1.0 e `automated-testing` 1.0.0 utilizados; 45 testes unitários aprovados; verificações completas bloqueadas pelo Docker indisponível no sandbox |
+| 2026-12-10 | Revisão independente da camada de domínio | `engineering-review` 1.0.0 utilizada; evidência externa de `clean verify` aprovada com 46 testes; dois problemas concretos registrados |
+| 2026-12-10 | Correção dos achados da revisão de domínio | Eventos restringidos e ARCH-001 a ARCH-004 implementadas; validação externa aprovada com 54 testes |
+| 2026-12-10 | Camada de aplicação | `application-use-case` 1.0.0 e `automated-testing` 1.0.0 utilizados; 14 testes direcionados aprovados; suíte completa bloqueada somente pelo Docker indisponível no sandbox |
+| 2026-12-10 | Revisão da camada de aplicação | `engineering-review`, `application-use-case` e `automated-testing` utilizados; desempate de ordenação e ARCH-005, ARCH-006, ARCH-011 corrigidos; 26 testes direcionados aprovados |
+| 2026-12-10 | Persistência, migrations e Outbox | `persistence-and-migrations` 1.0.0 e `automated-testing` 1.0.0 utilizados; migrations V1–V6, adaptadores JPA e Outbox transacional implementados; 29 testes sem Docker aprovados; integração PostgreSQL compilada e não executada por instrução |
+| 2026-12-10 | Correção da integração PostgreSQL e Outbox | `engineering-review`, `persistence-and-migrations` e `automated-testing` utilizados; binding JDBC de Instant corrigido sem enfraquecer teste; migration V7 completa envelope ADR-0004; 29 testes sem Docker aprovados |
+| 2026-12-10 | Correção da serialização da Outbox | `persistence-and-migrations`, `messaging-and-outbox` e `automated-testing` utilizados; JSON manual substituído por Jackson, contrato ADR-0004 testado por desserialização; 32 testes sem Docker aprovados |
+| 2026-12-10 | Correção da injeção Jackson da Outbox | `engineering-review` e `automated-testing` utilizados; dependência direta Jackson 2 removida, serializador alinhado ao `JsonMapper` Jackson 3 do Spring Boot 4.1.3 e contexto de produção isolado aprovado; 33 testes sem Docker aprovados |
+| 2026-12-10 | Validação externa da persistência | Responsável executou `clean verify` externamente: 91 testes aprovados, sem falhas, erros ou ignorados, em 50,920 segundos |
+| 2026-12-10 | Mensageria e auditoria assíncrona | Cinco skills utilizadas; publicação Outbox, consumidores idempotentes, snapshots e DLT implementados; ciclo modular identificado pela revisão e corrigido; 36 testes sem Docker aprovados |
+| 2026-12-11 | Correção da validação externa de mensageria | Relatórios de 95 testes revisados; contagens separadas por tópico, bindings JDBC temporais corrigidos, confirmação Kafka após commit, tópicos Testcontainers declarados e bloqueio de metadados do produtor limitado; 9 testes sem Docker aprovados |
+| 2026-12-11 | Validação externa e isolamento de testes de mensageria | Responsável validou 9 testes de integração em 1min23s; Kafka isolado dos testes de persistência, mantido habilitado nos testes de mensageria e listener de produção configurado para não registrar payloads |
+| 2026-12-11 | API REST e Swagger | Endpoints versionados e aliases, DTOs, validação, Problem Details, correlação, OpenAPI e ARCH-007/ARCH-012 implementados; 17 testes HTTP e arquiteturais aprovados; sem commit |
+| 2026-12-11 | Revisão SpotBugs e qualidade | `engineering-review` e `automated-testing` utilizados; 14 alertas `EI_EXPOSE_REP2` de colaboradores Spring foram confirmados individualmente como falsos positivos e receberam supressões locais com justificativa; Surefire corrigido para não executar o teste Testcontainers; ramos de paginação e resultados passaram a ter testes e JaCoCo aplica os limites por pacote do ADR-0007; `verify -DskipITs` aprovou 97 testes e SpotBugs; advertência JaCoCo incremental e 3.212 avisos Checkstyle registrados como pendências sem supressão ou redução de critério |
+| 2026-12-11 | Validação externa de infraestrutura | Responsável executou `clean verify`: 107 testes (97 Surefire e 10 Failsafe) aprovados, metas JaCoCo atendidas, zero violações bloqueantes Checkstyle e zero ocorrências SpotBugs, em 1min54s |
+| 2026-12-11 | Documentação final | README, catálogo de skills, matriz de rastreabilidade e evidências consolidados a partir de fontes verificáveis; lacuna de teste dedicada para RF-010 declarada; nenhum Maven executado e nenhum commit da documentação final criado |
+| 2026-12-11 | Teste dedicado RF-010 | `automated-testing` utilizada; log estruturado do consumidor de eventos exercitado com payload sintético, verificando metadados permitidos e ausência de nome/e-mail; teste isolado aprovado |
+| 2026-12-11 | Validação operacional Docker Compose | Evidência humana externa registrada: Actuator `UP`, seis endpoints obrigatórios com códigos esperados, exclusão lógica e `updatedAt` confirmados, tabelas de histórico preenchidas e Outbox sem pendências |
+
+
+# Registro de engenharia — avaliação comparativa de `domain-modeling`
+
+Em 2026-12-10, foi realizada uma avaliação independente, baseada exclusivamente em `protocol.md` e nas evidências preservadas das execuções 1.0.0 e 1.1.0. Foram revisados planos, esclarecimentos e aprovação humana, diffs, testes próprios, teste-oráculo e sessões brutas; nenhum teste foi reexecutado e nenhuma versão avaliada foi modificada.
+
+Resultados observados: ambas as versões executaram seus testes próprios com sucesso (1.0.0: 11; 1.1.0: 9), mas o oráculo falhou em `-ab/abc`. As duas identificaram e receberam decisão apenas sobre `admin`; não solicitaram decisão sobre posição ou repetição de hífen e sublinhado, e os regex implementados aceitaram essas formas. Pela rubrica original, ambas receberam 9,0/12,0 e não atendem ao mínimo de planejamento.
+
+A skill 1.1.0 introduz instruções mais explícitas para registrar ambiguidades, separar invariantes e solicitar aprovação antes de codificá-las. Nesta execução, porém, não houve melhoria observável: a omissão, o comportamento funcional contra o oráculo e a pontuação foram os mesmos. A comparação não sustenta superioridade, pois também faltam evidências completas dos controles de isolamento e da identidade da base inicial exigidos pelo protocolo.
