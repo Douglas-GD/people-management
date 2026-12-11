@@ -6,6 +6,8 @@ Esta avaliação foi realizada em 2026-12-11 a partir de `AI_USAGE.md`, sessões
 
 Os critérios abaixo foram definidos antes da análise retrospectiva e permanecem idênticos para todos os prompts. Cada critério vale um ponto: (C1) objetivo e escopo explícitos; (C2) requisitos ou limites verificáveis; (C3) preservação de decisão humana quando necessária; (C4) resultado rastreável; (C5) ausência de extrapolação de escopo observada. Percentuais são a razão entre critérios atendidos e aplicáveis, não uma medida de qualidade geral.
 
+Segundo estimativa declarada pelo responsável, 100% do código da aplicação foi gerado por IA. Esse dado não altera a pontuação dos prompts nem substitui a supervisão humana: requisitos, decisões e critérios foram definidos ou aprovados pelo responsável, que leu, auditou, revisou e validou o resultado. Não existe medição automatizada de autoria por linha para esse percentual.
+
 ## Prompts históricos satisfatórios
 
 ### Prompt 1 — Requisitos de auditoria

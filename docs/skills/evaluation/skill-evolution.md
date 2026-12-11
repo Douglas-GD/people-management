@@ -33,4 +33,5 @@ Os JSONL locais fornecem totais cumulativos por sessão, mas não por skill, ver
 ## Conclusões
 
 - **Com evidência suficiente:** as oito skills foram usadas em requisitos reais; falhas observadas produziram correções concretas; a comparação de `domain-modeling` não demonstra superioridade da 1.1.0.
+- **Autoria declarada pelo responsável:** 100% do código da aplicação foi produzido por IA, sem medição automatizada de autoria. A responsabilidade humana permaneceu sobre decisões, revisão, validação e intervenções corretivas; essa declaração não transforma a saída das skills em evidência autônoma de correção.
 - **Hipóteses:** os checklists propostos podem reduzir intervenções futuras. Exigem nova avaliação controlada antes de qualquer conclusão de eficácia.
