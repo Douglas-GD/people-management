@@ -35,7 +35,7 @@ Os cenários reproduzíveis da versão 1.0.0 estão em [evaluation/domain-modeli
 
 Esta versão evolui o procedimento para identificar ambiguidades, distinguir restrições normativas de decisões pendentes, mapear limites individuais e compostos e isolar invariantes em testes de domínio. Ela não incorpora regras específicas de `EmailAddress` nem substitui as responsabilidades das skills futuras de testes automatizados e revisão independente.
 
-A avaliação comparativa entre as versões está definida em [evaluation/domain-modeling-1.1.0.md](evaluation/domain-modeling-1.1.0.md), com bases seladas independentes, aprovação humana padronizada e verificação-oráculo externa ao agente; ela permanece não executada. Os resultados da 1.0.0 permanecem históricos e inalterados.
+A avaliação comparativa entre as versões está definida em [evaluation/domain-modeling-1.1.0.md](evaluation/domain-modeling-1.1.0.md), com bases seladas independentes, aprovação humana padronizada e verificação-oráculo externa ao agente. A execução posterior registrada na sessão 0004 atribuiu 9/12 a ambas as versões, mas teve controles de isolamento e de base incompletamente demonstrados; portanto, não valida superioridade da 1.1.0. Os resultados da 1.0.0 permanecem históricos e inalterados.
 
 ### Estratégia de evolução
 
@@ -65,3 +65,9 @@ Não registrar resultados, intervenções ou commits inexistentes. Repetir a ava
 | `engineering-review` | Sessões 0007, 0010, 0012, 0014, 0015 e 0018. |
 
 As instruções executáveis permanecem em `.agents/skills/`. As sessões e `AI_USAGE.md` são a fonte de evidência histórica; este catálogo não atribui avaliação, aprovação ou resultado que não esteja registrado nesses artefatos.
+
+## Avaliações consolidadas
+
+- [Avaliação de prompts](evaluation/prompt-evaluation.md): dois prompts históricos satisfatórios, um prompt inadequado e sua reformulação.
+- [Análise de tokens e custo](evaluation/token-and-cost-analysis.md): métricas disponíveis, indisponibilidades e regra de não duplicação.
+- [Evolução das skills](evaluation/skill-evolution.md): comparação `domain-modeling` 1.0.0/1.1.0 e propostas justificadas para as demais skills.

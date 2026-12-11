@@ -203,7 +203,7 @@ A estratégia inicial prevê as seguintes skills:
 | domain-modeling | 1.0.0 | 1.1.0 | 1.0.0 utilizada e parcialmente avaliada; 1.1.0 utilizada na camada de domínio completa, com testes unitários aprovados. |
 | application-use-case | 1.0.0 | 1.0.0 | Utilizada e revisada na camada de aplicação; comandos, consultas, portas e fronteira transacional coordenados sem framework. |
 | persistence-and-migrations | 1.0.0 | 1.0.0 | Utilizada para migrations, adaptadores JPA, Outbox transacional, controle persistente de consumidores e snapshots auditáveis; integrações PostgreSQL/Kafka preparadas, mas não executadas no sandbox. |
-| rest-api | 1.0.0 | 1.0.0 | Criada; não utilizada nem avaliada |
+| rest-api | 1.0.0 | 1.0.0 | Utilizada na API REST, OpenAPI, testes MockMvc e revisão arquitetural; evidência na sessão 0016. |
 | messaging-and-outbox | 1.0.0 | 1.0.0 | Utilizada na correção do envelope e na implementação do publicador, consumidores, recuperação, retentativas e DLT. |
 | audit-history | 1.0.0 | 1.0.0 | Utilizada na implementação de snapshots transacionais e persistência assíncrona, imutável e idempotente das quatro tabelas históricas. |
 | automated-testing | 1.0.0 | 1.0.0 | Utilizada nos testes unitários, arquiteturais, na preparação dos testes de integração PostgreSQL e na verificação de contexto da serialização da Outbox; não avaliada separadamente. |
@@ -380,6 +380,10 @@ Após a consolidação documental, foi implementado o teste unitário dedicado `
 
 O responsável validou externamente o ambiente Docker Compose em 2026-12-11. O Actuator respondeu `UP`; os seis endpoints obrigatórios foram exercitados com os códigos HTTP esperados; exclusão lógica e atualização de `updatedAt` foram confirmadas. Foram informadas as contagens de auditoria e histórico: `departments_log` 1, `positions_log` 1, `employees_log` 2, `employee_events` 2 e `employee_events_log` 2. A Outbox apresentou 8 eventos `PUBLISHED` e nenhum pendente. A evidência está em `docs/ai-sessions/0021-compose-operational-validation.md`.
 
+### 5.23. Avaliação complementar da utilização de IA
+
+As oito skills, evidências históricas e avaliações de domínio foram consolidadas em `docs/skills/evaluation/prompt-evaluation.md`, `token-and-cost-analysis.md` e `skill-evolution.md`. Dois prompts históricos satisfatórios e o par histórico `continue`/reformulação foram avaliados sem criar experimento adicional. A leitura autorizada de JSONL locais do Codex identificou três sessões do projeto com contadores cumulativos, cujo subtotal verificável é 65.848.234 tokens sem dupla contagem; o detalhamento, limites de cobertura e custo indisponível estão em `token-and-cost-analysis.md`. Os dados não são particionados por prompt ou skill, não demonstram o consumo integral do projeto e não permitem inferir superioridade da skill `domain-modeling` 1.1.0. A evidência da atividade está em `docs/ai-sessions/0022-ai-usage-complementary-evaluation.md`.
+
 ## 6. Prompts e skills
 
 ### 6.1. Instruções que funcionaram
@@ -419,7 +423,7 @@ A instrução funcionou por definir explicitamente uma regra de consistência do
 
 ### 6.2. Instrução que falhou
 
-Permanece pendente uma ocorrência que apresente, para uma mesma instrução ou prompt: a redação integral, o resultado inadequado, a análise da causa, a reescrita e o resultado da nova execução. As sugestões de configuração descritas na subseção 6.2.1 não substituem esse requisito.
+A ocorrência histórica `continue` e sua reformulação integral estão avaliadas em `docs/skills/evaluation/prompt-evaluation.md`. A avaliação distingue o resultado observado da retomada e as métricas que não puderam ser atribuídas a esse par de prompts. As sugestões de configuração descritas na subseção 6.2.1 continuam sendo evidências distintas.
 
 ### 6.2.1. Sugestões de configuração que exigiram correção humana
 
@@ -516,11 +520,11 @@ Novas atividades serão adicionadas durante o desenvolvimento.
 | Indicador | Valor inicial |
 |---|---|
 | Início do planejamento | 08/12/2026 |
-| Tempo total aproximado | Ainda não consolidado |
-| Tempo dedicado à revisão humana | Ainda não consolidado |
-| Percentual de código funcional escrito por agentes | Não aplicável nesta etapa |
+| Tempo total aproximado | Não mensurado de forma fundamentada: os JSONL preservam janelas de sessão, mas não distinguem processamento da IA, espera e intervenção humana. |
+| Tempo dedicado à revisão humana | Não mensurado: não há apontamento de duração por intervenção. |
+| Percentual de código funcional escrito por agentes | Não mensurado: não há atribuição verificável de autoria por linha ou arquivo que permita esse cálculo. |
 | Custo estimado de utilização | Não mensurado |
-| Consumo de tokens | Não mensurado |
+| Consumo de tokens | Subtotal verificável de 65.848.234 tokens em três JSONL identificados; não representa comprovadamente o total integral do projeto. |
 | ADRs elaborados | 8 |
 | Versão do PRD | 1.1.0 |
 | Versão da especificação técnica | 1.0.0 |
@@ -596,6 +600,7 @@ Estas reflexões são preliminares e deverão ser complementadas com as experiê
 | 2026-12-11 | Documentação final | README, catálogo de skills, matriz de rastreabilidade e evidências consolidados a partir de fontes verificáveis; lacuna de teste dedicada para RF-010 declarada; nenhum Maven executado e nenhum commit da documentação final criado |
 | 2026-12-11 | Teste dedicado RF-010 | `automated-testing` utilizada; log estruturado do consumidor de eventos exercitado com payload sintético, verificando metadados permitidos e ausência de nome/e-mail; teste isolado aprovado |
 | 2026-12-11 | Validação operacional Docker Compose | Evidência humana externa registrada: Actuator `UP`, seis endpoints obrigatórios com códigos esperados, exclusão lógica e `updatedAt` confirmados, tabelas de histórico preenchidas e Outbox sem pendências |
+| 2026-12-11 | Avaliação complementar de IA | Oito skills e evidências consolidadas; prompts históricos e reformulação avaliados; três JSONL locais produziram subtotal verificável de tokens, sem custo ou atribuição por prompt/skill; nenhuma conclusão quantitativa não suportada ou experimento adicional fabricado |
 
 
 # Registro de engenharia — avaliação comparativa de `domain-modeling`
