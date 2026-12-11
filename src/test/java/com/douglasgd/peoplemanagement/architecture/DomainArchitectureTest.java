@@ -72,4 +72,14 @@ class DomainArchitectureTest {
                     "..position.domain..", "..position.application..")
             .should().dependOnClassesThat().resideInAnyPackage(
                     "..department.infrastructure..", "..employee.infrastructure..", "..position.infrastructure..");
+
+    @ArchTest
+    static final ArchRule controllersShouldNotAccessRepositories = noClasses()
+            .that().resideInAPackage("..interfaces.rest..")
+            .should().dependOnClassesThat().resideInAnyPackage("..infrastructure.persistence..");
+
+    @ArchTest
+    static final ArchRule interfacesShouldNotExposeJpaEntities = noClasses()
+            .that().resideInAPackage("..interfaces.rest..")
+            .should().dependOnClassesThat().areAnnotatedWith(Entity.class);
 }

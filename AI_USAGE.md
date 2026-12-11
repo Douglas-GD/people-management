@@ -356,6 +356,12 @@ Os testes unitários relacionados, sem Docker, foram executados com `KafkaTestco
 
 O responsável então validou externamente os testes de integração afetados: `BUILD SUCCESS`, 9 testes aprovados, zero falhas, zero erros e zero ignorados, em 1min23s. Em seguida, os testes exclusivamente de persistência receberam `people-management.messaging.enabled=false`, que desabilita consumidores, tratamento de falhas Kafka e o agendamento do publicador, preservando a gravação transacional na Outbox. `MessagingAuditIntegrationTest` declara explicitamente `people-management.messaging.enabled=true`. O `LoggingProducerListener` fornecido ao `KafkaTemplate` foi configurado com `includeContents=false`, evitando a exposição de payloads em falhas de publicação. Os mesmos 9 testes sem Docker foram reexecutados após esses ajustes e aprovados em 8,824 segundos.
 
+### 5.18. API REST e Swagger
+
+`rest-api`, `automated-testing` e `engineering-review` 1.0.0 foram utilizados para implementar os endpoints obrigatórios e seus aliases, DTOs externos, validação estrutural, paginação, filtros, Problem Details RFC 9457, correlação por `X-Correlation-ID` e configuração OpenAPI. Os controllers dependem somente das portas de entrada; a correlação é propagada ao provedor utilizado pelos casos de uso. Foram acrescentadas ARCH-007 e ARCH-012 para impedir dependência REST de persistência e exposição de entidades JPA.
+
+Os testes MockMvc exercitaram os endpoints obrigatórios, aliases, criação, inativação, listagem, busca, paginação e resposta de validação com correlação. A execução sem Docker de `PeopleManagementRestApiTest,DomainArchitectureTest` foi aprovada com 17 testes, zero falhas, zero erros e zero ignorados, em 12,846 segundos. A evidência está em `docs/ai-sessions/0016-rest-api.md`. Não foi criado commit da API REST.
+
 ## 6. Prompts e skills
 
 ### 6.1. Instruções que funcionaram
@@ -566,6 +572,7 @@ Estas reflexões são preliminares e deverão ser complementadas com as experiê
 | 2026-12-10 | Mensageria e auditoria assíncrona | Cinco skills utilizadas; publicação Outbox, consumidores idempotentes, snapshots e DLT implementados; ciclo modular identificado pela revisão e corrigido; 36 testes sem Docker aprovados |
 | 2026-12-11 | Correção da validação externa de mensageria | Relatórios de 95 testes revisados; contagens separadas por tópico, bindings JDBC temporais corrigidos, confirmação Kafka após commit, tópicos Testcontainers declarados e bloqueio de metadados do produtor limitado; 9 testes sem Docker aprovados |
 | 2026-12-11 | Validação externa e isolamento de testes de mensageria | Responsável validou 9 testes de integração em 1min23s; Kafka isolado dos testes de persistência, mantido habilitado nos testes de mensageria e listener de produção configurado para não registrar payloads |
+| 2026-12-11 | API REST e Swagger | Endpoints versionados e aliases, DTOs, validação, Problem Details, correlação, OpenAPI e ARCH-007/ARCH-012 implementados; 17 testes HTTP e arquiteturais aprovados; sem commit |
 
 
 # Registro de engenharia — avaliação comparativa de `domain-modeling`

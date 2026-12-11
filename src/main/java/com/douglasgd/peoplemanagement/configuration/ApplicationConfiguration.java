@@ -21,6 +21,7 @@ import com.douglasgd.peoplemanagement.shared.application.port.out.CurrentTimePro
 import com.douglasgd.peoplemanagement.shared.application.port.out.TransactionRunner;
 import com.douglasgd.peoplemanagement.shared.application.port.out.UuidGenerator;
 import com.douglasgd.peoplemanagement.shared.infrastructure.transaction.SpringTransactionRunner;
+import com.douglasgd.peoplemanagement.shared.infrastructure.correlation.CorrelationContext;
 import com.douglasgd.peoplemanagement.messaging.infrastructure.OutboxProperties;
 import java.time.Instant;
 import java.util.UUID;
@@ -47,8 +48,8 @@ public class ApplicationConfiguration {
     }
 
     @Bean
-    CorrelationIdProvider correlationIdProvider() {
-        return UUID::randomUUID;
+    CorrelationIdProvider correlationIdProvider(CorrelationContext correlationContext) {
+        return correlationContext::current;
     }
 
     @Bean
