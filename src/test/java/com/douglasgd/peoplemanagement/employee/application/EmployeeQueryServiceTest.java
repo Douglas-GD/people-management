@@ -63,7 +63,28 @@ class EmployeeQueryServiceTest {
         assertThrows(IllegalArgumentException.class,
                 () -> new PageRequest(-1, 20, EmployeeSortField.ID, SortDirection.ASC));
         assertThrows(IllegalArgumentException.class,
+                () -> new PageRequest(0, 0, EmployeeSortField.ID, SortDirection.ASC));
+        assertThrows(IllegalArgumentException.class,
                 () -> new PageRequest(0, 101, EmployeeSortField.ID, SortDirection.ASC));
+        assertThrows(IllegalArgumentException.class,
+                () -> new PageRequest(0, 20, null, SortDirection.ASC));
+        assertThrows(IllegalArgumentException.class,
+                () -> new PageRequest(0, 20, EmployeeSortField.ID, null));
+    }
+
+    @Test
+    void shouldDefaultAnOmittedSearchPageRequest() {
+        SearchEmployeesQuery query = new SearchEmployeesQuery(null, null, null, null, null, null, null);
+
+        assertEquals(PageRequest.defaults(), query.pageRequest());
+    }
+
+    @Test
+    void shouldRejectNegativeEmployeePageMetadata() {
+        assertThrows(IllegalArgumentException.class, () -> new EmployeePage(List.of(), -1, 1, 0, 0));
+        assertThrows(IllegalArgumentException.class, () -> new EmployeePage(List.of(), 0, 0, 0, 0));
+        assertThrows(IllegalArgumentException.class, () -> new EmployeePage(List.of(), 0, 1, -1, 0));
+        assertThrows(IllegalArgumentException.class, () -> new EmployeePage(List.of(), 0, 1, 0, -1));
     }
 
     private static final class RecordingQueryPort implements EmployeeQueryPort {

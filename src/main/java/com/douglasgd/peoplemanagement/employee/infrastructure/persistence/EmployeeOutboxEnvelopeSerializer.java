@@ -1,5 +1,6 @@
 package com.douglasgd.peoplemanagement.employee.infrastructure.persistence;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import com.douglasgd.peoplemanagement.employee.domain.event.EmployeeCreatedEvent;
 import com.douglasgd.peoplemanagement.employee.domain.event.EmployeeDomainEvent;
 import com.douglasgd.peoplemanagement.employee.domain.event.EmployeeStatusChangedEvent;
@@ -16,6 +17,7 @@ public class EmployeeOutboxEnvelopeSerializer {
     private static final String SOURCE = "employee";
     private static final String AGGREGATE_TYPE = "Employee";
 
+    @SuppressFBWarnings(value = "EI_EXPOSE_REP2", justification = "Spring-managed JSON mapper collaborator.")
     private final JsonMapper jsonMapper;
 
     public EmployeeOutboxEnvelopeSerializer(JsonMapper jsonMapper) {

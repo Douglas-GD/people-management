@@ -1,5 +1,6 @@
 package com.douglasgd.peoplemanagement.shared.infrastructure.messaging;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.UUID;
@@ -10,6 +11,7 @@ import org.springframework.stereotype.Repository;
 @Repository
 public class ProcessedEventStore {
 
+    @SuppressFBWarnings(value = "EI_EXPOSE_REP2", justification = "Spring-managed JDBC collaborator.")
     private final JdbcTemplate jdbcTemplate;
 
     public ProcessedEventStore(JdbcTemplate jdbcTemplate) {

@@ -362,6 +362,12 @@ O responsável então validou externamente os testes de integração afetados: `
 
 Os testes MockMvc exercitaram os endpoints obrigatórios, aliases, criação, inativação, listagem, busca, paginação e resposta de validação com correlação. A execução sem Docker de `PeopleManagementRestApiTest,DomainArchitectureTest` foi aprovada com 17 testes, zero falhas, zero erros e zero ignorados, em 12,846 segundos. A evidência está em `docs/ai-sessions/0016-rest-api.md`. Não foi criado commit da API REST.
 
+### 5.19. Infraestrutura e salvaguardas de qualidade
+
+Foram adicionados Dockerfile multi-stage com usuário não-root, Compose com PostgreSQL 18.1, Kafka 4.2.2 KRaft e aplicação, variáveis de ambiente, Actuator restrito a `health`, `info` e `metrics`, pipeline GitHub Actions e a matriz `docs/testing/requirements-traceability.md`. Maven passou a separar testes unitários/arquiteturais no Surefire e integrações no Failsafe; JaCoCo aplica os limites globais aprovados de 80% linhas e 70% ramificações, e Checkstyle e SpotBugs são executados em `verify`.
+
+A execução offline inicial de `./mvnw ... test` foi bloqueada antes da compilação porque o cache isolado ainda não continha `maven-failsafe-plugin:3.5.6`. Nenhum acesso externo, instalação ou alteração do ambiente foi feita naquela tentativa. Após a atualização humana do cache, a validação externa de 2026-12-11 às 11:11:49 concluiu `BUILD SUCCESS` em 1min54s: 97 testes Surefire e 10 Failsafe (107 no total), zero falhas, erros ou ignorados; metas JaCoCo atendidas; zero violações bloqueantes Checkstyle; e zero ocorrências SpotBugs. A evidência está em `docs/ai-sessions/0017-delivery-quality.md` e `docs/ai-sessions/0018-spotbugs-quality-review.md`.
+
 ## 6. Prompts e skills
 
 ### 6.1. Instruções que funcionaram
@@ -573,6 +579,7 @@ Estas reflexões são preliminares e deverão ser complementadas com as experiê
 | 2026-12-11 | Correção da validação externa de mensageria | Relatórios de 95 testes revisados; contagens separadas por tópico, bindings JDBC temporais corrigidos, confirmação Kafka após commit, tópicos Testcontainers declarados e bloqueio de metadados do produtor limitado; 9 testes sem Docker aprovados |
 | 2026-12-11 | Validação externa e isolamento de testes de mensageria | Responsável validou 9 testes de integração em 1min23s; Kafka isolado dos testes de persistência, mantido habilitado nos testes de mensageria e listener de produção configurado para não registrar payloads |
 | 2026-12-11 | API REST e Swagger | Endpoints versionados e aliases, DTOs, validação, Problem Details, correlação, OpenAPI e ARCH-007/ARCH-012 implementados; 17 testes HTTP e arquiteturais aprovados; sem commit |
+| 2026-12-11 | Revisão SpotBugs e qualidade | `engineering-review` e `automated-testing` utilizados; 14 alertas `EI_EXPOSE_REP2` de colaboradores Spring foram confirmados individualmente como falsos positivos e receberam supressões locais com justificativa; Surefire corrigido para não executar o teste Testcontainers; ramos de paginação e resultados passaram a ter testes e JaCoCo aplica os limites por pacote do ADR-0007; `verify -DskipITs` aprovou 97 testes e SpotBugs; advertência JaCoCo incremental e 3.212 avisos Checkstyle registrados como pendências sem supressão ou redução de critério |
 
 
 # Registro de engenharia — avaliação comparativa de `domain-modeling`

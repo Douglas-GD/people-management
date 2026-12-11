@@ -1,5 +1,6 @@
 package com.douglasgd.peoplemanagement.messaging.infrastructure;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import com.douglasgd.peoplemanagement.shared.infrastructure.outbox.OutboxEventJpaEntity;
 import com.douglasgd.peoplemanagement.shared.infrastructure.outbox.OutboxEventJpaRepository;
 import io.micrometer.core.instrument.MeterRegistry;
@@ -21,9 +22,12 @@ public class TransactionalOutboxPublisher {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(TransactionalOutboxPublisher.class);
     private final OutboxEventJpaRepository repository;
+    @SuppressFBWarnings(value = "EI_EXPOSE_REP2", justification = "Spring-managed Kafka collaborator.")
     private final KafkaTemplate<String, String> kafkaTemplate;
+    @SuppressFBWarnings(value = "EI_EXPOSE_REP2", justification = "Spring-managed transaction collaborator.")
     private final TransactionTemplate transactionTemplate;
     private final OutboxProperties properties;
+    @SuppressFBWarnings(value = "EI_EXPOSE_REP2", justification = "Spring-managed metrics collaborator.")
     private final MeterRegistry meterRegistry;
 
     public TransactionalOutboxPublisher(

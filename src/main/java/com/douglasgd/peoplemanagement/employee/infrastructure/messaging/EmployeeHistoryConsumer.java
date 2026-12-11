@@ -1,5 +1,6 @@
 package com.douglasgd.peoplemanagement.employee.infrastructure.messaging;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import com.douglasgd.peoplemanagement.audit.infrastructure.AuditOutboxWriter;
 import com.douglasgd.peoplemanagement.employee.infrastructure.persistence.EmployeeEventJpaEntity;
 import com.douglasgd.peoplemanagement.employee.infrastructure.persistence.EmployeeEventJpaRepository;
@@ -18,10 +19,12 @@ import tools.jackson.databind.json.JsonMapper;
 @ConditionalOnProperty(prefix = "people-management.messaging", name = "enabled", havingValue = "true", matchIfMissing = true)
 public class EmployeeHistoryConsumer {
     private static final String GROUP = "people-management-employee-history";
+    @SuppressFBWarnings(value = "EI_EXPOSE_REP2", justification = "Spring-managed JSON mapper collaborator.")
     private final JsonMapper jsonMapper;
     private final ProcessedEventStore processedEvents;
     private final EmployeeEventJpaRepository repository;
     private final AuditOutboxWriter auditOutboxWriter;
+    @SuppressFBWarnings(value = "EI_EXPOSE_REP2", justification = "Spring-managed transaction collaborator.")
     private final TransactionTemplate transactionTemplate;
 
     public EmployeeHistoryConsumer(JsonMapper jsonMapper, ProcessedEventStore processedEvents,

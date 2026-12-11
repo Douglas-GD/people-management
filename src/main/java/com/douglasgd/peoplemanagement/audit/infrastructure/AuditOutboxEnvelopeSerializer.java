@@ -1,5 +1,6 @@
 package com.douglasgd.peoplemanagement.audit.infrastructure;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.time.Instant;
 import java.util.UUID;
 import org.springframework.stereotype.Component;
@@ -10,6 +11,7 @@ import tools.jackson.databind.json.JsonMapper;
 @Component
 public class AuditOutboxEnvelopeSerializer {
 
+    @SuppressFBWarnings(value = "EI_EXPOSE_REP2", justification = "Spring-managed JSON mapper collaborator.")
     private final JsonMapper jsonMapper;
 
     public AuditOutboxEnvelopeSerializer(JsonMapper jsonMapper) {

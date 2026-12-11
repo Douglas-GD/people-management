@@ -1,5 +1,6 @@
 package com.douglasgd.peoplemanagement.employee.infrastructure.messaging;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import com.douglasgd.peoplemanagement.shared.infrastructure.messaging.EventEnvelope;
 import com.douglasgd.peoplemanagement.shared.infrastructure.messaging.ProcessedEventStore;
 import java.time.Instant;
@@ -18,8 +19,10 @@ import tools.jackson.databind.json.JsonMapper;
 public class EmployeeEventLoggingConsumer {
     private static final Logger LOGGER = LoggerFactory.getLogger(EmployeeEventLoggingConsumer.class);
     private static final String GROUP = "people-management-employee-logging";
+    @SuppressFBWarnings(value = "EI_EXPOSE_REP2", justification = "Spring-managed JSON mapper collaborator.")
     private final JsonMapper jsonMapper;
     private final ProcessedEventStore processedEvents;
+    @SuppressFBWarnings(value = "EI_EXPOSE_REP2", justification = "Spring-managed transaction collaborator.")
     private final TransactionTemplate transactionTemplate;
 
     public EmployeeEventLoggingConsumer(JsonMapper jsonMapper, ProcessedEventStore processedEvents,

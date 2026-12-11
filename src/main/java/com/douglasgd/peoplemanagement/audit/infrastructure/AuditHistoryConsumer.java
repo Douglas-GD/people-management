@@ -1,5 +1,6 @@
 package com.douglasgd.peoplemanagement.audit.infrastructure;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import com.douglasgd.peoplemanagement.shared.infrastructure.messaging.EventEnvelope;
 import com.douglasgd.peoplemanagement.shared.infrastructure.messaging.ProcessedEventStore;
 import java.sql.Timestamp;
@@ -19,9 +20,12 @@ import tools.jackson.databind.json.JsonMapper;
 @ConditionalOnProperty(prefix = "people-management.messaging", name = "enabled", havingValue = "true", matchIfMissing = true)
 public class AuditHistoryConsumer {
     private static final String GROUP = "people-management-audit";
+    @SuppressFBWarnings(value = "EI_EXPOSE_REP2", justification = "Spring-managed JSON mapper collaborator.")
     private final JsonMapper jsonMapper;
     private final ProcessedEventStore processedEvents;
+    @SuppressFBWarnings(value = "EI_EXPOSE_REP2", justification = "Spring-managed JDBC collaborator.")
     private final JdbcTemplate jdbcTemplate;
+    @SuppressFBWarnings(value = "EI_EXPOSE_REP2", justification = "Spring-managed transaction collaborator.")
     private final TransactionTemplate transactionTemplate;
 
     public AuditHistoryConsumer(JsonMapper jsonMapper, ProcessedEventStore processedEvents, JdbcTemplate jdbcTemplate,
