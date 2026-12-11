@@ -368,6 +368,18 @@ Foram adicionados Dockerfile multi-stage com usuário não-root, Compose com Pos
 
 A execução offline inicial de `./mvnw ... test` foi bloqueada antes da compilação porque o cache isolado ainda não continha `maven-failsafe-plugin:3.5.6`. Nenhum acesso externo, instalação ou alteração do ambiente foi feita naquela tentativa. Após a atualização humana do cache, a validação externa de 2026-12-11 às 11:11:49 concluiu `BUILD SUCCESS` em 1min54s: 97 testes Surefire e 10 Failsafe (107 no total), zero falhas, erros ou ignorados; metas JaCoCo atendidas; zero violações bloqueantes Checkstyle; e zero ocorrências SpotBugs. A evidência está em `docs/ai-sessions/0017-delivery-quality.md` e `docs/ai-sessions/0018-spotbugs-quality-review.md`.
 
+### 5.20. Finalização documental
+
+O README, o catálogo das skills e a matriz de rastreabilidade foram consolidados a partir dos documentos normativos, código, configurações, migrations, sessões e relatórios existentes. A matriz declara explicitamente a ausência de teste dedicado para RF-010, sem fabricar cobertura. Nenhum comando Maven foi executado nesta atividade e nenhum commit da documentação final foi criado. A evidência está em `docs/ai-sessions/0019-documentation-final.md`.
+
+### 5.21. Cobertura dedicada de RF-010
+
+Após a consolidação documental, foi implementado o teste unitário dedicado `EmployeeEventLoggingConsumerTest.shouldLogStructuredMetadataWithoutEmployeePersonalData`. Ele usa dados sintéticos e captura o logger real para verificar `eventId`, `correlationId` e `eventType`, bem como a ausência do nome e e-mail contidos no payload. O comando direcionado foi aprovado com um teste, zero falhas, erros ou ignorados, em 9,748 segundos. A matriz foi atualizada e a evidência está em `docs/ai-sessions/0020-rf010-structured-log-test.md`.
+
+### 5.22. Validação operacional em Docker Compose
+
+O responsável validou externamente o ambiente Docker Compose em 2026-12-11. O Actuator respondeu `UP`; os seis endpoints obrigatórios foram exercitados com os códigos HTTP esperados; exclusão lógica e atualização de `updatedAt` foram confirmadas. Foram informadas as contagens de auditoria e histórico: `departments_log` 1, `positions_log` 1, `employees_log` 2, `employee_events` 2 e `employee_events_log` 2. A Outbox apresentou 8 eventos `PUBLISHED` e nenhum pendente. A evidência está em `docs/ai-sessions/0021-compose-operational-validation.md`.
+
 ## 6. Prompts e skills
 
 ### 6.1. Instruções que funcionaram
@@ -521,7 +533,7 @@ Novas atividades serão adicionadas durante o desenvolvimento.
 | Total de intervenções registradas | 8 |
 | Atividades registradas com agente livre após o planejamento inicial | 1 |
 | Versão do Codex CLI registrada | 0.175.0 |
-| Skills próprias utilizadas | 6 |
+| Skills próprias utilizadas | 8 |
 | Conexões HTTP externas estabelecidas no teste de rede | 0 |
 | Revisões independentes da evidência de ambiente registradas | 1 |
 | Skills nativas utilizadas | 1 |
@@ -580,6 +592,10 @@ Estas reflexões são preliminares e deverão ser complementadas com as experiê
 | 2026-12-11 | Validação externa e isolamento de testes de mensageria | Responsável validou 9 testes de integração em 1min23s; Kafka isolado dos testes de persistência, mantido habilitado nos testes de mensageria e listener de produção configurado para não registrar payloads |
 | 2026-12-11 | API REST e Swagger | Endpoints versionados e aliases, DTOs, validação, Problem Details, correlação, OpenAPI e ARCH-007/ARCH-012 implementados; 17 testes HTTP e arquiteturais aprovados; sem commit |
 | 2026-12-11 | Revisão SpotBugs e qualidade | `engineering-review` e `automated-testing` utilizados; 14 alertas `EI_EXPOSE_REP2` de colaboradores Spring foram confirmados individualmente como falsos positivos e receberam supressões locais com justificativa; Surefire corrigido para não executar o teste Testcontainers; ramos de paginação e resultados passaram a ter testes e JaCoCo aplica os limites por pacote do ADR-0007; `verify -DskipITs` aprovou 97 testes e SpotBugs; advertência JaCoCo incremental e 3.212 avisos Checkstyle registrados como pendências sem supressão ou redução de critério |
+| 2026-12-11 | Validação externa de infraestrutura | Responsável executou `clean verify`: 107 testes (97 Surefire e 10 Failsafe) aprovados, metas JaCoCo atendidas, zero violações bloqueantes Checkstyle e zero ocorrências SpotBugs, em 1min54s |
+| 2026-12-11 | Documentação final | README, catálogo de skills, matriz de rastreabilidade e evidências consolidados a partir de fontes verificáveis; lacuna de teste dedicada para RF-010 declarada; nenhum Maven executado e nenhum commit da documentação final criado |
+| 2026-12-11 | Teste dedicado RF-010 | `automated-testing` utilizada; log estruturado do consumidor de eventos exercitado com payload sintético, verificando metadados permitidos e ausência de nome/e-mail; teste isolado aprovado |
+| 2026-12-11 | Validação operacional Docker Compose | Evidência humana externa registrada: Actuator `UP`, seis endpoints obrigatórios com códigos esperados, exclusão lógica e `updatedAt` confirmados, tabelas de histórico preenchidas e Outbox sem pendências |
 
 
 # Registro de engenharia — avaliação comparativa de `domain-modeling`

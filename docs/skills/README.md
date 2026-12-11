@@ -8,14 +8,14 @@ Este diretório documenta as skills do kit de engenharia com agentes. As instru�
 
 | Skill | Versão atual | Situação | Responsabilidade |
 |---|---:|---|---|
-| `domain-modeling` | 1.1.0 | Versão 1.0.0 utilizada e parcialmente avaliada: 1 cenário aprovado após revisão e refinamentos, 2 parcialmente avaliados e 5 não executados. Versão 1.1.0 evoluída; avaliação comparativa pendente. | Modelar agregados, entidades, objetos de valor, serviços, eventos, invariantes, tempo e reconstituição. |
-| `application-use-case` | 1.0.0 | Criada; não utilizada nem avaliada. | Coordenar casos de uso, comandos, consultas e portas. |
-| `persistence-and-migrations` | 1.0.0 | Criada; não utilizada nem avaliada. | Implementar migrations, persistência e integridade de banco. |
-| `rest-api` | 1.0.0 | Criada; não utilizada nem avaliada. | Implementar contratos e interfaces HTTP. |
-| `messaging-and-outbox` | 1.0.0 | Criada; não utilizada nem avaliada. | Implementar contratos de eventos, Outbox, publicação e consumo. |
-| `audit-history` | 1.0.0 | Criada; não utilizada nem avaliada. | Preservar versões históricas imutáveis e auditoria assíncrona. |
-| `automated-testing` | 1.0.0 | Criada; não utilizada nem avaliada. | Implementar testes e verificações automatizadas. |
-| `engineering-review` | 1.0.0 | Criada; não utilizada nem avaliada. | Realizar revisão técnica independente baseada em evidências. |
+| `domain-modeling` | 1.1.0 | Utilizada na camada de domínio; avaliação comparativa registrada. | Modelar agregados, entidades, objetos de valor, serviços, eventos, invariantes, tempo e reconstituição. |
+| `application-use-case` | 1.0.0 | Utilizada na camada de aplicação e em sua revisão. | Coordenar casos de uso, comandos, consultas e portas. |
+| `persistence-and-migrations` | 1.0.0 | Utilizada em migrations, JPA, Outbox e correções PostgreSQL. | Implementar migrations, persistência e integridade de banco. |
+| `rest-api` | 1.0.0 | Utilizada na API REST e OpenAPI. | Implementar contratos e interfaces HTTP. |
+| `messaging-and-outbox` | 1.0.0 | Utilizada em publicação Kafka, consumidores e recuperação. | Implementar contratos de eventos, Outbox, publicação e consumo. |
+| `audit-history` | 1.0.0 | Utilizada em snapshots e histórico assíncrono. | Preservar versões históricas imutáveis e auditoria assíncrona. |
+| `automated-testing` | 1.0.0 | Utilizada em todas as camadas e salvaguardas. | Implementar testes e verificações automatizadas. |
+| `engineering-review` | 1.0.0 | Utilizada nas revisões de domínio, aplicação, persistência e qualidade. | Realizar revisão técnica independente baseada em evidências. |
 
 ## Domain Modeling 1.0.0
 
@@ -52,6 +52,16 @@ Qualquer alteração de skill deverá ser motivada por uso observado, mudança n
 
 Não registrar resultados, intervenções ou commits inexistentes. Repetir a avaliação quando a skill ou decisão arquitetural relevante mudar e submeter a evolução à revisão humana.
 
-## Skills criadas em 2026-12-10
+## Evidências de utilização e evolução
 
-As sete skills iniciais restantes foram criadas para concretizar os recortes do ADR-0008, sem introduzir regras de negócio, protocolos de avaliação ou artefatos de aplicação. Cada uma referencia as fontes normativas, delimita responsabilidades frente às demais e exige decisão humana para lacunas materiais. Elas ainda não foram utilizadas em requisitos reais; seus resultados de uso e qualquer evolução serão registrados somente quando observados.
+| Skill | Evidências de uso |
+|---|---|
+| `domain-modeling` | Sessões 0002, 0006, 0007 e 0008; avaliações em `evaluation/`. |
+| `application-use-case` | Sessões 0009 e 0010. |
+| `persistence-and-migrations` | Sessões 0011 a 0014. |
+| `messaging-and-outbox` e `audit-history` | Sessão 0015, com correções posteriores registradas no diário. |
+| `rest-api` | Sessão 0016. |
+| `automated-testing` | Sessões de implementação e correção 0006 a 0018. |
+| `engineering-review` | Sessões 0007, 0010, 0012, 0014, 0015 e 0018. |
+
+As instruções executáveis permanecem em `.agents/skills/`. As sessões e `AI_USAGE.md` são a fonte de evidência histórica; este catálogo não atribui avaliação, aprovação ou resultado que não esteja registrado nesses artefatos.
